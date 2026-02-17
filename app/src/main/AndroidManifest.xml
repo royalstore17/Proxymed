@@ -12,7 +12,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ProjetAndroid1">
         <activity
-            android:name=".MainActivity"
+            android:name=".NurseActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AuthentificationActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
