@@ -27,22 +27,44 @@
         android:id="@+id/etNewPassword"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:hint="Mot de passe"
         android:inputType="textPassword" />
 
     <EditText
-        android:id="@+id/etConfirmNewPassword"
+        android:id="@+id/etNewConfirmPassword"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:hint="Confirmer le mot de passe"
         android:inputType="textPassword" />
 
     <!-- debut du select -->
-    <Spinner
-        android:id="@+id/poste"
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        />
+        android:text="Vous-êtes : "
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp" />
+"
+    <RadioGroup
+        android:id="@+id/radioPoste"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        >
+        <RadioButton
+            android:layout_height="match_parent"
+            android:layout_width="wrap_content"
+            android:id="@+id/radioNurse"
+            android:text="Infirmière"
+            />
+        <RadioButton
+            android:layout_height="match_parent"
+            android:layout_width="wrap_content"
+            android:id="@+id/radioDoctor"
+            android:text="Docteur"
+            />
+    </RadioGroup>
 
     <!-- selon le select infirmiere -->
     <EditText
