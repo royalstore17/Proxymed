@@ -8,12 +8,12 @@
     tools:context=".LoginFragment">
 
     <EditText
-        android:id="@+id/etFullName"
+        android:id="@+id/etEmail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:hint="Nom complet"
-        android:inputType="text" />
+        android:hint="Courriel"
+        android:inputType="textEmailAddress" />
 
     <EditText
         android:id="@+id/etPassword"
@@ -22,11 +22,21 @@
         android:hint="Mot de passe"
         android:inputType="textPassword" />
 
+    <TextView
+        android:id="@+id/tvError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Courriel ou mot de passe incorrecte"
+        android:layout_marginTop="5dp"
+        android:textColor="@color/error"
+        android:visibility="gone"
+        />
+
     <Button
         android:id="@+id/btLogin"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="35dp"
         android:backgroundTint="@color/blue_title"
         android:text="Se connecter" />
 

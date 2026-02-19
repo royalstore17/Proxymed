@@ -26,4 +26,8 @@ public class UserRepository {
             }
         }).start();
     }
+
+    public User login(String email, String password) {
+        return userDao.login(email, password);
+    }
 }

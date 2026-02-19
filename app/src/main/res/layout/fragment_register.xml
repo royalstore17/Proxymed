@@ -7,6 +7,12 @@
     android:gravity="center"
     tools:context=".RegisterFragment">
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Créer votre compte infirmier"
+        android:layout_marginBottom="20dp"
+        android:textSize="15dp"/>
     <EditText
         android:id="@+id/etNewFirstName"
         android:layout_width="match_parent"
@@ -39,76 +45,49 @@
         android:hint="Confirmer le mot de passe"
         android:inputType="textPassword" />
 
-    <!-- debut du select -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Vous-êtes : "
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="10dp" />
-"
-    <RadioGroup
-        android:id="@+id/radioPoste"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        >
-        <RadioButton
-            android:layout_height="match_parent"
-            android:layout_width="wrap_content"
-            android:id="@+id/radioNurse"
-            android:text="Infirmière"
-            />
-        <RadioButton
-            android:layout_height="match_parent"
-            android:layout_width="wrap_content"
-            android:id="@+id/radioDoctor"
-            android:text="Docteur"
-            />
-    </RadioGroup>
 
-    <!-- selon le select infirmiere -->
     <EditText
         android:id="@+id/etEmail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:hint="Email"
-        android:inputType="textEmailAddress"
-        android:visibility="gone"/>
+        android:inputType="textEmailAddress" />
 
     <EditText
         android:id="@+id/etPhoneNumber"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:hint="Numéro de téléphone"
-        android:inputType="text"
-        android:visibility="gone"/>
+        android:inputType="text" />
 
-    <!-- selon le select médecin -->
-    <EditText
-        android:id="@+id/etPracticeNumber"
+    <TextView
+        android:id="@+id/tvError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Numéro de pratique"
-        android:inputType="text"
-        android:visibility="gone"/>
+        android:text="Les mots de passe que vous avez mis sont différents"
+        android:layout_marginTop="5dp"
+        android:textColor="@color/error"
+        android:visibility="gone"
+        />
 
-    <EditText
-        android:id="@+id/etSpeciality"
+    <TextView
+        android:id="@+id/tvSuccess"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Spécialité"
-        android:inputType="text"
-        android:visibility="gone"/>
-
-    <!-- select fini -->
-
+        android:text="Votre compte est crée!"
+        android:layout_marginTop="5dp"
+        android:textColor="@color/success"
+        android:visibility="gone"
+        />
 
     <Button
         android:id="@+id/btRegister"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="35dp"
         android:backgroundTint="@color/blue_title"
-        android:text="Se connecter" />
+        android:text="Crée un compte" />
 
 </LinearLayout>

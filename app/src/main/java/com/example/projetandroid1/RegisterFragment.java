@@ -15,6 +15,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
+import android.widget.TextView;
 
 import com.example.projetandroid1.data.User;
 import com.example.projetandroid1.data.UserViewModel;
@@ -29,59 +30,49 @@ public class RegisterFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_register, container, false);
 
         Button btRegister = view.findViewById(R.id.btRegister);
-        RadioGroup rdGroup = view.findViewById(R.id.radioPoste);
-
         //champs
         EditText etFirstName = view.findViewById(R.id.etNewFirstName);
         EditText etLastName = view.findViewById(R.id.etNewLastName);
         EditText etNewPassword = view.findViewById(R.id.etNewPassword);
         EditText etNewConfirmPassword = view.findViewById(R.id.etNewConfirmPassword);
-
-
         EditText etEmail = view.findViewById(R.id.etEmail);
         EditText etPhoneNumber = view.findViewById(R.id.etPhoneNumber);
-        EditText etPracticeNumber = view.findViewById(R.id.etPracticeNumber);
-        EditText etSpeciality = view.findViewById(R.id.etSpeciality);
 
+        TextView tvError = view.findViewById(R.id.tvError);
+        TextView tvSuccess = view.findViewById(R.id.tvSuccess);
 
-        rdGroup.setOnCheckedChangeListener((radioGroup, checkedId) -> {
-            if(checkedId == R.id.radioNurse) {
-                etEmail.setVisibility(View.VISIBLE);
-                etPhoneNumber.setVisibility(View.VISIBLE);
-                etPracticeNumber.setVisibility(View.GONE);
-                etSpeciality.setVisibility(View.GONE);
-            } else {
-                etPracticeNumber.setVisibility(View.VISIBLE);
-                etSpeciality.setVisibility(View.VISIBLE);
-                etEmail.setVisibility(View.GONE);
-                etPhoneNumber.setVisibility(View.GONE);
-            }
-        });
 
         UserViewModel viewModel = new ViewModelProvider(this).get(UserViewModel.class);
 
         btRegister.setOnClickListener(v -> { //au clic on enregistre
+            tvSuccess.setVisibility(view.GONE);
+            tvError.setVisibility(view.GONE);
+
             if(etNewPassword.getText().toString().equals(etNewConfirmPassword.getText().toString())) {
                 User user = new User();
                 user.first_name = etFirstName.getText().toString();
                 user.last_name = etLastName.getText().toString();
                 user.password = etNewPassword.getText().toString();
-
-                int radioSelected = rdGroup.getCheckedRadioButtonId(); //get le id du radio coché
-
-                if(radioSelected == R.id.radioNurse) {
-                    user.role = "nurse";
-                    user.email = etEmail.getText().toString();
-                    user.phoneNumber = etPhoneNumber.getText().toString();
-
-                } else if (radioSelected == R.id.radioDoctor) {
-                    user.role = "doctor";
-                    user.practiceNumber = etPracticeNumber.getText().toString();
-                    user.speciality = etSpeciality.getText().toString();
-                }
+                user.role = "nurse";
+                user.email = etEmail.getText().toString();
+                user.phoneNumber = etPhoneNumber.getText().toString();
 
                 viewModel.insert(user);
                 viewModel.getAllUsers();
+
+                tvSuccess.setVisibility(view.VISIBLE);
+
+                etFirstName.setText("");
+                etLastName.setText("");
+                etEmail.setText("");
+                etPhoneNumber.setText("");
+                etNewPassword.setText("");
+                etNewConfirmPassword.setText("");
+
+            } else {
+                tvError.setVisibility(view.VISIBLE);
+                etNewPassword.setText("");
+                etNewConfirmPassword.setText("");
             }
         });
 
