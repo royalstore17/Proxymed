@@ -19,64 +19,56 @@ import android.widget.TextView;
 
 import com.example.projetandroid1.data.User;
 import com.example.projetandroid1.data.UserViewModel;
+import com.example.projetandroid1.databinding.FragmentRegisterBinding;
 
 public class RegisterFragment extends Fragment {
+
+    private FragmentRegisterBinding binding;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
-
-        View view = inflater.inflate(R.layout.fragment_register, container, false);
-
-        Button btRegister = view.findViewById(R.id.btRegister);
-        //champs
-        EditText etFirstName = view.findViewById(R.id.etNewFirstName);
-        EditText etLastName = view.findViewById(R.id.etNewLastName);
-        EditText etNewPassword = view.findViewById(R.id.etNewPassword);
-        EditText etNewConfirmPassword = view.findViewById(R.id.etNewConfirmPassword);
-        EditText etEmail = view.findViewById(R.id.etEmail);
-        EditText etPhoneNumber = view.findViewById(R.id.etPhoneNumber);
-
-        TextView tvError = view.findViewById(R.id.tvError);
-        TextView tvSuccess = view.findViewById(R.id.tvSuccess);
-
+        binding = FragmentRegisterBinding.inflate(inflater, container, false);
 
         UserViewModel viewModel = new ViewModelProvider(this).get(UserViewModel.class);
 
-        btRegister.setOnClickListener(v -> { //au clic on enregistre
-            tvSuccess.setVisibility(view.GONE);
-            tvError.setVisibility(view.GONE);
+        binding.btRegister.setOnClickListener(v -> { //au clic on enregistre
+            binding.tvSuccess.setVisibility(View.GONE);
+            binding.tvError.setVisibility(View.GONE);
 
-            if(etNewPassword.getText().toString().equals(etNewConfirmPassword.getText().toString())) {
+            String password = binding.etNewPassword.getText().toString();
+            String confirmPassword = binding.etNewConfirmPassword.getText().toString();
+
+            if(password.equals(confirmPassword)) {
                 User user = new User();
-                user.first_name = etFirstName.getText().toString();
-                user.last_name = etLastName.getText().toString();
-                user.password = etNewPassword.getText().toString();
+                user.first_name = binding.etNewFirstName.getText().toString();
+                user.last_name = binding.etNewLastName.getText().toString();
+                user.password = binding.etNewPassword.getText().toString();
                 user.role = "nurse";
-                user.email = etEmail.getText().toString();
-                user.phoneNumber = etPhoneNumber.getText().toString();
+                user.email = binding.etEmail.getText().toString();
+                user.phoneNumber = binding.etPhoneNumber.getText().toString();
 
                 viewModel.insert(user);
                 viewModel.getAllUsers();
 
-                tvSuccess.setVisibility(view.VISIBLE);
+                binding.tvSuccess.setVisibility(View.VISIBLE);
 
-                etFirstName.setText("");
-                etLastName.setText("");
-                etEmail.setText("");
-                etPhoneNumber.setText("");
-                etNewPassword.setText("");
-                etNewConfirmPassword.setText("");
+                binding.etNewFirstName.setText("");
+                binding.etNewLastName.setText("");
+                binding.etEmail.setText("");
+                binding.etPhoneNumber.setText("");
+                binding.etNewPassword.setText("");
+                binding.etNewConfirmPassword.setText("");
 
             } else {
-                tvError.setVisibility(view.VISIBLE);
-                etNewPassword.setText("");
-                etNewConfirmPassword.setText("");
+                binding.tvError.setVisibility(View.VISIBLE);
+                binding.etNewPassword.setText("");
+                binding.etNewConfirmPassword.setText("");
             }
         });
 
         // Inflate the layout for this fragment
-        return view;
+        return binding.getRoot();
     }
 }

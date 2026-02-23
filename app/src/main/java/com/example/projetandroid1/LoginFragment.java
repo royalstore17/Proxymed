@@ -14,42 +14,39 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import com.example.projetandroid1.data.UserViewModel;
+import com.example.projetandroid1.databinding.FragmentLoginBinding;
 
 public class LoginFragment extends Fragment {
+
+    private FragmentLoginBinding binding;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
-        View view = inflater.inflate(R.layout.fragment_login, container, false);
-
-        Button btLogin = view.findViewById(R.id.btLogin);
+        binding = FragmentLoginBinding.inflate(inflater, container, false);
 
         UserViewModel viewModel = new ViewModelProvider(this).get(UserViewModel.class);
 
 
-        btLogin.setOnClickListener(v -> {
-            EditText etEmail = view.findViewById(R.id.etEmail);
-            EditText etPassword = view.findViewById(R.id.etPassword);
-            String email = etEmail.getText().toString();
-            String password = etPassword.getText().toString();
-
-            TextView errorText = view.findViewById(R.id.tvError);
+        binding.btLogin.setOnClickListener(v -> {
+            String email = binding.etEmail.getText().toString();
+            String password = binding.etPassword.getText().toString();
 
             viewModel.login(email, password, user -> {
                 requireActivity().runOnUiThread(() -> {
                     if(user != null) {
                         startActivity(new Intent(getContext(), NurseActivity.class)); //si ca marche on va a l'activité des nurse
                     } else {
-                        errorText.setVisibility(View.VISIBLE);
-                        etEmail.setText("");
-                        etPassword.setText("");
+                        binding.tvError.setVisibility(View.VISIBLE);
+                        binding.etEmail.setText("");
+                        binding.etPassword.setText("");
                     }
                 });
             });
         });
 
         // Inflate the layout for this fragment
-        return view;
+        return binding.getRoot();
     }
 }
