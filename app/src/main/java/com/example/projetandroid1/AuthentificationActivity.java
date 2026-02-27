@@ -26,6 +26,8 @@ public class AuthentificationActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        showFragment(new LoginFragment());
+
         setContentView(R.layout.authentification_activity);
 
         tabLayout = findViewById(R.id.tabLayout);
@@ -51,8 +53,8 @@ public class AuthentificationActivity extends AppCompatActivity {
 
     private void showFragment(Fragment fragment) {
         getSupportFragmentManager()
-                .beginTransaction() //ajouter/remplace/enleve les fragment
-                .replace(R.id.fragmentContainer, fragment) //dit où afficher le fragment dans le container
-                .commit(); //sans le commit, rien ne se passe
+                .beginTransaction()
+                .replace(R.id.fragmentContainer, fragment)
+                .commit();
     }
 }
