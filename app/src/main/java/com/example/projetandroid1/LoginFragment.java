@@ -46,6 +46,10 @@ public class LoginFragment extends Fragment {
             });
         });
 
+        binding.tvForgetPassword.setOnClickListener(v -> {
+            startActivity(new Intent(getContext(), ForgetPasswordActivity.class));
+        });
+
         // Inflate the layout for this fragment
         return binding.getRoot();
     }

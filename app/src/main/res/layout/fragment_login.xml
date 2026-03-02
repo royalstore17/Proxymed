@@ -25,6 +25,14 @@
             android:inputType="textPassword" />
 
         <TextView
+            android:id="@+id/tvForgetPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mot de passe oublié?"
+            android:textColor="@color/blue_title"
+            android:layout_marginTop="10dp"/>
+
+        <TextView
             android:id="@+id/tvError"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

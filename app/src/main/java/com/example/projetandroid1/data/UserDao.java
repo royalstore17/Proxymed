@@ -17,4 +17,7 @@ public interface UserDao { //le fichier sert a mettre les query de base pour les
 
     @Query("SELECT * FROM users WHERE email = :email AND password = :password LIMIT 1") //get le nom+prenom + mdp pour le login
     User login(String email, String password);
+
+    @Query("UPDATE users SET password = :newPassword WHERE email = :email AND password = :oldPassword")
+    int changePassword(String email, String oldPassword, String newPassword);
 }

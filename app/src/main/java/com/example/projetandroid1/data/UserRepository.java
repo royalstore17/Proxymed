@@ -30,4 +30,6 @@ public class UserRepository {
     public User login(String email, String password) {
         return userDao.login(email, password);
     }
+
+    public int changePassword(String email, String oldPassword, String newPassword) {return userDao.changePassword(email, oldPassword, newPassword);}
 }

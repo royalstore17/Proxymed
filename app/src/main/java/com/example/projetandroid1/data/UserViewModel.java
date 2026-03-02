@@ -5,7 +5,10 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+
+import javax.security.auth.callback.Callback;
 
 public class UserViewModel extends AndroidViewModel {
     private UserRepository repository;
@@ -28,5 +31,13 @@ public class UserViewModel extends AndroidViewModel {
             User user = repository.login(email, password);
             callback.accept(user);
         }).start();
+    }
+
+    public void changePassword(String email, String oldPass, String newPass, Consumer<Boolean> onResult) {
+        Executors.newSingleThreadExecutor().execute(() -> {
+            int rows = repository.changePassword(email, oldPass, newPass);
+            boolean success = rows > 0;
+            onResult.accept(success);
+        });
     }
 }
