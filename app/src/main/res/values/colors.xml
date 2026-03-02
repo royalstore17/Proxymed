@@ -5,4 +5,5 @@
     <color name="blue_title">#0767FF</color>
     <color name="error">#FF1E2A</color>
     <color name="success">#5CB85C</color>
+    <color name="light_blue">#9ec4ff</color>
 </resources>
