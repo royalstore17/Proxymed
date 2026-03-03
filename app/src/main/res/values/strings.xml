@@ -57,5 +57,6 @@
     <string name="observations">Observations</string>
     <string name="notes_suppl_mentaires">Notes supplémentaires</string>
     <string name="photo_non">Photo: Non</string>
-    <string name="ajouter_une_photo">Ajouter une hoto</string>
+    <string name="ajouter_une_photo">Ajouter une photo</string>
+    <string name="mettre_a_jour">Mettre a jour</string>
 </resources>

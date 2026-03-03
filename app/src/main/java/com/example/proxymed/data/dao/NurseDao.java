@@ -4,6 +4,8 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Delete;
+import androidx.room.Update;
+
 import com.example.proxymed.data.entity.Nurse;
 import java.util.List;
 
@@ -29,4 +31,7 @@ public interface NurseDao {
 
     @Delete
     void delete(Nurse nurse);
+
+    @Update
+    int update(Nurse nurse);
 }

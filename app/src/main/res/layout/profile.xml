@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android">
+    <data />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -10,50 +10,52 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp"
-            android:layout_marginTop="50dp">
+            android:layout_marginTop="60dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/mon_profil"
-                android:textStyle="bold"
-                android:textSize="20sp"/>
-
-            <TextView
-                android:id="@+id/txName"
+            <EditText
+                android:id="@+id/etPrenom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/nom"/>
+                android:hint="@string/pr_nom"/>
 
-            <TextView
-                android:id="@+id/txEmail"
+            <EditText
+                android:id="@+id/etNom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/courriel"/>
+                android:hint="@string/nom"/>
 
-            <TextView
-                android:id="@+id/txPhone"
+            <EditText
+                android:id="@+id/etEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/t_l_phone"/>
+                android:hint="@string/courriel"/>
 
-            <TextView
-                android:id="@+id/txAddress"
+            <EditText
+                android:id="@+id/etTelephone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/adresse"/>
+                android:hint="@string/t_l_phone"/>
+
+            <EditText
+                android:id="@+id/etAdresse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/adresse"/>
+
+            <Button
+                android:id="@+id/btnSaveProfile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mettre_a_jour"
+                android:layout_marginTop="12dp"/>
 
             <Button
                 android:id="@+id/btnLogoutProfile"
                 android:backgroundTint="@color/cancel_red"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/d_connexion"
-                android:layout_marginTop="18dp"/>
+                android:layout_marginTop="8dp"/>
 
         </LinearLayout>
     </ScrollView>

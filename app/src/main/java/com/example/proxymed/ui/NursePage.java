@@ -9,7 +9,7 @@ import androidx.fragment.app.Fragment;
 import com.example.proxymed.R;
 import com.example.proxymed.databinding.NursePageBinding;
 import com.example.proxymed.ui.fragmentNurse.PatientList;
-import com.example.proxymed.ui.fragmentNurse.Profil;
+import com.example.proxymed.ui.fragmentNurse.Profile;
 import com.example.proxymed.ui.fragmentNurse.VisitList;
 
 
@@ -39,7 +39,7 @@ public class NursePage extends AppCompatActivity {
             } else if (id == R.id.nav_patients) {
                 fragment = new PatientList();
             } else {
-                fragment = new Profil();
+                fragment = new Profile();
             }
 
             switchFragment(fragment);

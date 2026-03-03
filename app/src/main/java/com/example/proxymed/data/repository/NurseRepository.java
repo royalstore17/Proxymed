@@ -103,4 +103,18 @@ public class NurseRepository {
             });
         });
     }
+    public void update(Nurse nurse, ResultCallback<Boolean> callback) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            boolean ok = false;
+            try {
+                int rows = nurseDao.update(nurse);
+                ok = rows > 0;
+            } catch (Exception ignored) {}
+
+            boolean finalOk = ok;
+            mainHandler.post(() -> {
+                if (callback != null) callback.onResult(finalOk);
+            });
+        });
+    }
 }
