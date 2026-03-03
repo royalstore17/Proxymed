@@ -56,4 +56,6 @@
     <string name="spo2">SpO2</string>
     <string name="observations">Observations</string>
     <string name="notes_suppl_mentaires">Notes supplémentaires</string>
+    <string name="photo_non">Photo: Non</string>
+    <string name="ajouter_une_photo">Ajouter une hoto</string>
 </resources>

@@ -38,7 +38,8 @@ public class VisitAdapter extends RecyclerView.Adapter<VisitAdapter.VH> {
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_visit, parent, false);
+        View v = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_visit, parent, false);
         return new VH(v);
     }
 
@@ -48,11 +49,11 @@ public class VisitAdapter extends RecyclerView.Adapter<VisitAdapter.VH> {
 
         String patient = safe(visit.getPatientName());
         String date = safe(visit.getDate());
-        holder.tvHeader.setText(patient + " — " + date);
+        holder.tvHeader.setText(patient + " - " + date);
 
         // Constantes vitales
         String vitals =
-                "PA: " + n(visit.getPression())  +
+                "PA: " + n(visit.getPression()) +
                         " | Glycémie: " + f(visit.getGlycemia()) +
                         " | Poids: " + f(visit.getWeight()) + " kg" +
                         " | FR: " + n(visit.getRespRate()) +
@@ -63,8 +64,11 @@ public class VisitAdapter extends RecyclerView.Adapter<VisitAdapter.VH> {
         holder.tvGeneralState.setText("État général: " + safe(visit.getGeneralState()));
         holder.tvExtraNotes.setText("Notes: " + safe(visit.getExtraNotes()));
 
+        boolean hasPhoto = visit.getPhotoUri() != null && !visit.getPhotoUri().trim().isEmpty();
+        holder.tvPhoto.setText(hasPhoto ? "Photo: Oui" : "Photo: Non");
+
         holder.itemView.setOnLongClickListener(v -> {
-            longClick.onLongClick(position);
+            if (longClick != null) longClick.onLongClick(position);
             return true;
         });
     }
@@ -87,7 +91,7 @@ public class VisitAdapter extends RecyclerView.Adapter<VisitAdapter.VH> {
     }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView tvHeader, tvVitals, tvGeneralState, tvExtraNotes;
+        TextView tvHeader, tvVitals, tvGeneralState, tvExtraNotes, tvPhoto;
 
         VH(@NonNull View itemView) {
             super(itemView);
@@ -95,6 +99,7 @@ public class VisitAdapter extends RecyclerView.Adapter<VisitAdapter.VH> {
             tvVitals = itemView.findViewById(R.id.tvVitals);
             tvGeneralState = itemView.findViewById(R.id.tvGeneralState);
             tvExtraNotes = itemView.findViewById(R.id.tvExtraNotes);
+            tvPhoto = itemView.findViewById(R.id.tvPhoto);
         }
     }
 }

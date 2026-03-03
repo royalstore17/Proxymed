@@ -3,6 +3,8 @@ package com.example.proxymed.ui;
 import android.os.Bundle;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProvider;
@@ -16,6 +18,10 @@ public class VisitForm extends AppCompatActivity {
 
     private VisitFormBinding binding;
     private VisitFormViewModel viewModel;
+    private String selectedPhotoUri = null;
+
+    // Launcher pour choisir une image dans la galerie
+    private ActivityResultLauncher<String> pickImageLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,6 +29,25 @@ public class VisitForm extends AppCompatActivity {
 
         binding = DataBindingUtil.setContentView(this, R.layout.visit_form);
         viewModel = new ViewModelProvider(this).get(VisitFormViewModel.class);
+
+        // Initialiser le launcher galerie
+        pickImageLauncher = registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                uri -> {
+                    if (uri != null) {
+                        selectedPhotoUri = uri.toString();
+
+                        binding.imgPreview.setImageURI(uri);
+                        binding.imgPreview.setVisibility(android.view.View.VISIBLE);
+
+                        Toast.makeText(this, "Photo ajoutée ", Toast.LENGTH_SHORT).show();
+                    }
+                }
+        );
+
+        binding.btnAddPhoto.setOnClickListener(v -> {
+            pickImageLauncher.launch("image/*");
+        });
 
         binding.btnSaveVisit.setOnClickListener(v -> save());
         binding.btnCancel.setOnClickListener(v -> finish());
@@ -54,8 +79,11 @@ public class VisitForm extends AppCompatActivity {
         visit.setGeneralState(binding.etGeneralState.getText().toString().trim());
         visit.setExtraNotes(binding.etExtraNotes.getText().toString().trim());
 
+        // Sauvegarder l'URI de la photo
+        visit.setPhotoUri(selectedPhotoUri);
+
         viewModel.saveVisit(visit, () -> {
-            Toast.makeText(this, "Visite enregistrée", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Visite enregistrée ", Toast.LENGTH_SHORT).show();
             finish();
         });
     }

@@ -11,7 +11,7 @@ public class Visit {
 
     private String patientName;
     private String date;
-
+    private String photoUri;
 
     private Integer pression;     // Pression artérielle
     private Float glycemia;       // Glycémie
@@ -33,6 +33,8 @@ public class Visit {
     }
 
     // Getters & Setters
+    public String getPhotoUri() { return photoUri; }
+    public void setPhotoUri(String photoUri) { this.photoUri = photoUri; }
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
