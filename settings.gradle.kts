@@ -19,5 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ProjetAndroid1"
+rootProject.name = "Proxymed"
 include(":app")
+ 

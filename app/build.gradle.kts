@@ -3,14 +3,17 @@ plugins {
 }
 
 android {
-    namespace = "com.example.projetandroid1"
+    buildFeatures {
+        dataBinding = true
+    }
+    namespace = "com.example.proxymed"
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
-        applicationId = "com.example.projetandroid1"
-        minSdk = 36
+        applicationId = "com.example.proxymed"
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -31,20 +34,19 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-
-    buildFeatures { //ajouté ca pour avoir le dataBinding
-        dataBinding = true;
-    }
 }
 
 dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)
-    implementation(libs.activity)
-    implementation(libs.constraintlayout)
-    implementation("androidx.room:room-runtime:2.6.1")
-    annotationProcessor("androidx.room:room-compiler:2.6.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+    implementation("androidx.preference:preference:1.2.1")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("androidx.multidex:multidex:2.0.1")
+    implementation("androidx.room:room-runtime:2.8.4")
+    annotationProcessor("androidx.room:room-compiler:2.8.4")
+    implementation("androidx.lifecycle:lifecycle-viewmodel:2.6.2")
+    implementation("androidx.lifecycle:lifecycle-livedata:2.6.2")
 }
