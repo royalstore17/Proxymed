@@ -38,6 +38,11 @@ public class AuthentificationViewModel extends AndroidViewModel {
             return;
         }
 
+        if(!dto.email.contains("@")) {
+            message.setValue("Veuillez entrer un courriel valide");
+            return;
+        }
+
         if (isEmpty(dto.nom) || isEmpty(dto.prenom) || isEmpty(dto.adresse)
                 || isEmpty(dto.email) || isEmpty(dto.telephone) || isEmpty(dto.password)) {
             message.setValue("Veuillez remplir tous les champs.");
@@ -67,8 +72,8 @@ public class AuthentificationViewModel extends AndroidViewModel {
             return;
         }
 
-        if (isEmpty(dto.email) || isEmpty(dto.password)) {
-            message.setValue("Veuillez entrer votre courriel et mot de passe.");
+        if(!dto.email.contains("@")) {
+            message.setValue("Veuillez entrer un courriel valide");
             return;
         }
 
