@@ -52,7 +52,7 @@ public class VisitAdapter extends RecyclerView.Adapter<VisitAdapter.VH> {
 
         // Constantes vitales
         String vitals =
-                "PA: " + n(visit.getSystolic()) + "/" + n(visit.getDiastolic()) +
+                "PA: " + n(visit.getPression())  +
                         " | Glycémie: " + f(visit.getGlycemia()) +
                         " | Poids: " + f(visit.getWeight()) + " kg" +
                         " | FR: " + n(visit.getRespRate()) +

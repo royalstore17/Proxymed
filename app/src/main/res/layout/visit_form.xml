@@ -41,18 +41,10 @@
                 android:layout_marginTop="12dp"/>
 
             <EditText
-                android:id="@+id/etSystolic"
+                android:id="@+id/pression"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/pression_systolique"
-                android:inputType="number"
-                android:layout_marginTop="8dp"/>
-
-            <EditText
-                android:id="@+id/etDiastolic"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/pression_diastolique"
+                android:hint="@string/pression"
                 android:inputType="number"
                 android:layout_marginTop="8dp"/>
 

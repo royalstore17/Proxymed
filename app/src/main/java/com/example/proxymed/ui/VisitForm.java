@@ -43,8 +43,7 @@ public class VisitForm extends AppCompatActivity {
         visit.setDate(date);
 
         // Constantes vitales
-        visit.setSystolic(parseIntOrNull(binding.etSystolic.getText().toString()));
-        visit.setDiastolic(parseIntOrNull(binding.etDiastolic.getText().toString()));
+        visit.setPression(parseIntOrNull(binding.pression.getText().toString()));
         visit.setGlycemia(parseFloatOrNull(binding.etGlycemia.getText().toString()));
         visit.setWeight(parseFloatOrNull(binding.etWeight.getText().toString()));
         visit.setRespRate(parseIntOrNull(binding.etRespRate.getText().toString()));

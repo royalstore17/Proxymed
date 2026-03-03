@@ -13,8 +13,7 @@ public class Visit {
     private String date;
 
 
-    private Integer systolic;     // Pression artérielle systolique
-    private Integer diastolic;    // Pression artérielle diastolique
+    private Integer pression;     // Pression artérielle
     private Float glycemia;       // Glycémie
     private Float weight;         // Poids
     private Integer respRate;     // Fréquence respiratoire
@@ -44,11 +43,8 @@ public class Visit {
     public String getDate() { return date; }
     public void setDate(String date) { this.date = date; }
 
-    public Integer getSystolic() { return systolic; }
-    public void setSystolic(Integer systolic) { this.systolic = systolic; }
-
-    public Integer getDiastolic() { return diastolic; }
-    public void setDiastolic(Integer diastolic) { this.diastolic = diastolic; }
+    public Integer getPression() { return pression; }
+    public void setPression(Integer pression) { this.pression = pression; }
 
     public Float getGlycemia() { return glycemia; }
     public void setGlycemia(Float glycemia) { this.glycemia = glycemia; }

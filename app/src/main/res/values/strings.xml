@@ -48,8 +48,7 @@
     <string name="d_connexion">Déconnexion</string>
     <string name="date">Date</string>
     <string name="constantes_vitales">Constantes vitales</string>
-    <string name="pression_systolique">Pression systolique</string>
-    <string name="pression_diastolique">Pression diastolique</string>
+    <string name="pression">Pression Artérielle</string>
     <string name="glyc_mie">Glycémie</string>
     <string name="poids">Poids</string>
     <string name="fr_quence_respiratoire">Fréquence respiratoire</string>
