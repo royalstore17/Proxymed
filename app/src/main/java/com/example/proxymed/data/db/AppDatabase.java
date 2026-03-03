@@ -18,7 +18,7 @@ import java.util.concurrent.Executors;
 
 @Database(
         entities = {Nurse.class, Visit.class, Patient.class},
-        version = 6,
+        version = 7,
         exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {

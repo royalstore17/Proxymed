@@ -9,20 +9,30 @@ public class Visit {
     @PrimaryKey(autoGenerate = true)
     private int id;
 
+    // Infos générales
     private String patientName;
     private String date;
+
+    // Photo attachée
     private String photoUri;
 
+    // Constantes vitales
     private Integer pression;     // Pression artérielle
     private Float glycemia;       // Glycémie
     private Float weight;         // Poids
     private Integer respRate;     // Fréquence respiratoire
     private Integer heartRate;    // Fréquence cardiaque
-    private Integer spo2;
+    private Integer spo2;         // SpO2
 
     // Observations
     private String generalState;  // État général
     private String extraNotes;    // Notes supplémentaires
+
+    // Géolocalisation
+    private Double latitude;
+    private Double longitude;
+
+    private String address;
 
 
     public Visit() {}
@@ -32,10 +42,6 @@ public class Visit {
         this.date = date;
     }
 
-    // Getters & Setters
-    public String getPhotoUri() { return photoUri; }
-    public void setPhotoUri(String photoUri) { this.photoUri = photoUri; }
-
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 
@@ -44,6 +50,9 @@ public class Visit {
 
     public String getDate() { return date; }
     public void setDate(String date) { this.date = date; }
+
+    public String getPhotoUri() { return photoUri; }
+    public void setPhotoUri(String photoUri) { this.photoUri = photoUri; }
 
     public Integer getPression() { return pression; }
     public void setPression(Integer pression) { this.pression = pression; }
@@ -68,4 +77,12 @@ public class Visit {
 
     public String getExtraNotes() { return extraNotes; }
     public void setExtraNotes(String extraNotes) { this.extraNotes = extraNotes; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
 }

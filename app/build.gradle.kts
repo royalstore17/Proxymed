@@ -43,6 +43,7 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
     implementation("androidx.preference:preference:1.2.1")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("androidx.multidex:multidex:2.0.1")
     implementation("androidx.room:room-runtime:2.8.4")
     annotationProcessor("androidx.room:room-compiler:2.8.4")
