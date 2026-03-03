@@ -1,6 +1,7 @@
 package com.example.proxymed.ui;
 
 import android.Manifest;
+import android.app.DatePickerDialog;
 import android.content.pm.PackageManager;
 import android.location.Address;
 import android.location.Geocoder;
@@ -25,6 +26,7 @@ import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 
 import java.io.IOException;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
@@ -76,6 +78,25 @@ public class VisitForm extends AppCompatActivity {
         // Boutons
         binding.btnSaveVisit.setOnClickListener(v -> save());
         binding.btnCancel.setOnClickListener(v -> finish());
+        binding.etDate.setOnClickListener(v -> openDatePickerForVisit());
+    }
+    private void openDatePickerForVisit() {
+
+        Calendar c = Calendar.getInstance();
+        int year = c.get(Calendar.YEAR);
+        int month = c.get(Calendar.MONTH);
+        int day = c.get(Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog dialog = new DatePickerDialog(
+                this,
+                (view, y, m, d) -> {
+                    String date = String.format("%02d/%02d/%04d", d, (m + 1), y);
+                    binding.etDate.setText(date);
+                },
+                year, month, day
+        );
+
+        dialog.show();
     }
 
     // Permissions + position

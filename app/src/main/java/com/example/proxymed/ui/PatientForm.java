@@ -1,5 +1,6 @@
 package com.example.proxymed.ui;
 
+import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -11,6 +12,8 @@ import com.example.proxymed.R;
 import com.example.proxymed.data.entity.Patient;
 import com.example.proxymed.databinding.PatientFormBinding;
 import com.example.proxymed.viewmodel.PatientListViewModel;
+
+import java.util.Calendar;
 
 public class PatientForm extends AppCompatActivity {
 
@@ -26,13 +29,14 @@ public class PatientForm extends AppCompatActivity {
 
         binding.btnCancel.setOnClickListener(v -> finish());
         binding.btnSavePatient.setOnClickListener(v -> savePatient());
+        binding.etDateNaissance.setOnClickListener(v -> openDatePickerForBirth());
     }
 
     private void savePatient() {
 
         String nom = binding.edNom.getText().toString().trim();
         String prenom = binding.edPrenom.getText().toString().trim();
-        String dateNaissance = binding.edDateNaissance.getText().toString().trim();
+        String dateNaissance = binding.etDateNaissance.getText().toString().trim();
         String telephone = binding.edTelephone.getText().toString().trim();
 
         if (nom.isEmpty() || prenom.isEmpty() || dateNaissance.isEmpty() || telephone.isEmpty()) {
@@ -54,5 +58,23 @@ public class PatientForm extends AppCompatActivity {
                 Toast.makeText(this, "Erreur lors de l'enregistrement.", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+    private void openDatePickerForBirth() {
+
+        Calendar c = Calendar.getInstance();
+        int year = c.get(Calendar.YEAR);
+        int month = c.get(Calendar.MONTH);
+        int day = c.get(Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog dialog = new DatePickerDialog(
+                this,
+                (view, y, m, d) -> {
+                    String date = String.format("%02d/%02d/%04d", d, (m + 1), y);
+                    binding.etDateNaissance.setText(date);
+                },
+                year, month, day
+        );
+
+        dialog.show();
     }
 }
