@@ -15,7 +15,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Nouvelle visite"
+                android:text="@string/nouvelle_visite"
                 android:textStyle="bold"
                 android:textSize="18sp" />
 
@@ -23,20 +23,20 @@
                 android:id="@+id/etPatientName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Nom du patient"
+                android:hint="@string/nom_du_patient"
                 android:layout_marginTop="12dp"/>
 
             <EditText
                 android:id="@+id/etDate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Date"
+                android:hint="@string/date"
                 android:layout_marginTop="8dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Constantes vitales"
+                android:text="@string/constantes_vitales"
                 android:textStyle="bold"
                 android:layout_marginTop="12dp"/>
 
@@ -44,7 +44,7 @@
                 android:id="@+id/etSystolic"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Pression systolique"
+                android:hint="@string/pression_systolique"
                 android:inputType="number"
                 android:layout_marginTop="8dp"/>
 
@@ -52,7 +52,7 @@
                 android:id="@+id/etDiastolic"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Pression diastolique"
+                android:hint="@string/pression_diastolique"
                 android:inputType="number"
                 android:layout_marginTop="8dp"/>
 
@@ -60,7 +60,7 @@
                 android:id="@+id/etGlycemia"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Glycémie"
+                android:hint="@string/glyc_mie"
                 android:inputType="numberDecimal"
                 android:layout_marginTop="8dp"/>
 
@@ -68,7 +68,7 @@
                 android:id="@+id/etWeight"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Poids"
+                android:hint="@string/poids"
                 android:inputType="numberDecimal"
                 android:layout_marginTop="8dp"/>
 
@@ -76,7 +76,7 @@
                 android:id="@+id/etRespRate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Fréquence respiratoire"
+                android:hint="@string/fr_quence_respiratoire"
                 android:inputType="number"
                 android:layout_marginTop="8dp"/>
 
@@ -84,7 +84,7 @@
                 android:id="@+id/etHeartRate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Fréquence cardiaque"
+                android:hint="@string/fr_quence_cardiaque"
                 android:inputType="number"
                 android:layout_marginTop="8dp"/>
 
@@ -92,14 +92,14 @@
                 android:id="@+id/etSpo2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="SpO2"
+                android:hint="@string/spo2"
                 android:inputType="number"
                 android:layout_marginTop="8dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Observations"
+                android:text="@string/observations"
                 android:textStyle="bold"
                 android:layout_marginTop="12dp"/>
 
@@ -107,7 +107,7 @@
                 android:id="@+id/etGeneralState"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="État général"
+                android:hint="@string/tat_g_n_ral"
                 android:minLines="2"
                 android:layout_marginTop="8dp"/>
 
@@ -115,7 +115,7 @@
                 android:id="@+id/etExtraNotes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Notes supplémentaires"
+                android:hint="@string/notes_suppl_mentaires"
                 android:minLines="2"
                 android:layout_marginTop="8dp"/>
 
@@ -130,7 +130,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Annuler" />
+                    android:text="@string/annuler" />
 
                 <Button
                     android:id="@+id/btnSaveVisit"
@@ -138,7 +138,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="8dp"
-                    android:text="Enregistrer" />
+                    android:text="@string/enregistrer" />
             </LinearLayout>
 
         </LinearLayout>

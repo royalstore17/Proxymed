@@ -19,35 +19,35 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             android:textSize="16sp"
-            android:text="Patient - Date" />
+            android:text="@string/patient_date" />
 
         <TextView
             android:id="@+id/tvVitals"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Constantes..." />
+            android:text="@string/constantes" />
 
         <TextView
             android:id="@+id/tvGeneralState"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="État général..." />
+            android:text="@string/tat_g_n_ral" />
 
         <TextView
             android:id="@+id/tvExtraNotes"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Notes..." />
+            android:text="@string/notes" />
 
         <TextView
             android:id="@+id/tvHintDelete"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="(Appui long pour supprimer)"
+            android:text="@string/appui_long_pour_supprimer"
             android:textSize="12sp"
             android:alpha="0.6" />
 

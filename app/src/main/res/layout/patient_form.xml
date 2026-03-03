@@ -15,7 +15,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Nouveau patient"
+                android:text="@string/nouveau_patient"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -23,28 +23,28 @@
                 android:id="@+id/edNom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Nom"
+                android:hint="@string/nom"
                 android:layout_marginTop="12dp" />
 
             <EditText
                 android:id="@+id/edPrenom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Prénom"
+                android:hint="@string/pr_nom"
                 android:layout_marginTop="8dp" />
 
             <EditText
                 android:id="@+id/edDateNaissance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Date de naissance"
+                android:hint="@string/date_de_naissance"
                 android:layout_marginTop="8dp" />
 
             <EditText
                 android:id="@+id/edTelephone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Téléphone"
+                android:hint="@string/t_l_phone"
                 android:inputType="phone"
                 android:layout_marginTop="8dp" />
 
@@ -59,7 +59,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Annuler" />
+                    android:text="@string/annuler" />
 
                 <Button
                     android:id="@+id/btnSavePatient"
@@ -67,7 +67,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="8dp"
-                    android:text="Enregistrer" />
+                    android:text="@string/enregistrer" />
             </LinearLayout>
 
         </LinearLayout>

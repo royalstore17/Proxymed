@@ -19,7 +19,7 @@
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Liste des patients"
+                android:text="@string/liste_des_patients"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -28,7 +28,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Aucun patient pour le moment"
+                android:text="@string/aucun_patient_pour_le_moment"
                 android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
@@ -47,7 +47,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="16dp"
-            android:contentDescription="Ajouter patient"
+            android:contentDescription="@string/ajouter_patient"
             app:srcCompat="@android:drawable/ic_input_add" />
 
     </FrameLayout>
