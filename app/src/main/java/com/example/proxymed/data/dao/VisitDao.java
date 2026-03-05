@@ -23,4 +23,13 @@ public interface VisitDao {
 
     @Query("DELETE FROM Visit WHERE id = :id")
     void deleteById(int id);
+
+    @Query("SELECT * FROM Visit WHERE id = :id LIMIT 1")
+    Visit getById(int id);
+
+    @Query("UPDATE Visit SET doctorNote = :note WHERE id = :id")
+    int updateDoctorNote(int id, String note);
+
+    @Query("UPDATE Visit SET archived = 1 WHERE id = :id")
+    int archiveVisit(int id);
 }

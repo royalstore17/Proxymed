@@ -16,7 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.proxymed.data.entity.Patient;
 import com.example.proxymed.databinding.PatientListBinding;
 import com.example.proxymed.ui.PatientForm;
-import com.example.proxymed.ui.nurse.PatientAdapter;
+import com.example.proxymed.PatientAdapter;
 import com.example.proxymed.viewmodel.PatientListViewModel;
 
 import java.util.ArrayList;

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+    <data />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:layout_marginTop="80dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/connexion_m_decin"
+            android:textStyle="bold"
+            android:textSize="22sp"/>
+
+        <EditText
+            android:id="@+id/etNumeroPraticien"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/num_ro_de_praticien"
+            android:inputType="text"
+            android:layout_marginTop="16dp"/>
+        <TextView
+            android:id="@+id/tNumeroPraticien"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/entrez_0000_pour_test"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="50dp"/>
+
+        <Button
+            android:id="@+id/btnConnectDoctor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/connexion"
+            android:layout_marginTop="12dp"
+            />
+
+    </LinearLayout>
+</layout>

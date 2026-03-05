@@ -37,7 +37,7 @@
                 android:id="@+id/etDateNaissance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/date"
+                android:hint="@string/date_de_naissance"
                 android:focusable="false"
                 android:clickable="true"/>
 
