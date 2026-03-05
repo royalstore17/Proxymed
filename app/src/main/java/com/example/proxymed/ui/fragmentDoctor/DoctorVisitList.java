@@ -20,7 +20,7 @@ import com.example.proxymed.viewmodel.DoctorViewModel;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DoctorVisitListFragment extends Fragment {
+public class DoctorVisitList extends Fragment {
 
     private FragmentDoctorVisitListBinding binding;
     private DoctorViewModel viewModel;
@@ -28,7 +28,7 @@ public class DoctorVisitListFragment extends Fragment {
     private final List<Visit> visits = new ArrayList<>();
     private DoctorVisitAdapter adapter;
 
-    public DoctorVisitListFragment() {}
+    public DoctorVisitList() {}
 
     @Nullable
     @Override
@@ -45,8 +45,8 @@ public class DoctorVisitListFragment extends Fragment {
         adapter = new DoctorVisitAdapter(visits, position -> {
             Visit v = adapter.getItem(position);
 
-            // ✅ ouvre le fragment détail (à créer après)
-            DoctorVisitDetailFragment frag = DoctorVisitDetailFragment.newInstance(v.getId());
+            // ouvre le fragment détail
+            DoctorVisitDetail frag = DoctorVisitDetail.newInstance(v.getId());
 
             requireActivity().getSupportFragmentManager()
                     .beginTransaction()
@@ -66,7 +66,6 @@ public class DoctorVisitListFragment extends Fragment {
         super.onResume();
         reload();
     }
-
     private void reload() {
         viewModel.getAllVisits(result -> {
 
@@ -79,14 +78,12 @@ public class DoctorVisitListFragment extends Fragment {
             updateEmptyState(visits.isEmpty());
         });
     }
-
     private void updateEmptyState(boolean isEmpty) {
         if (binding == null) return;
 
         binding.tvEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         binding.rvVisits.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
     }
-
     @Override
     public void onDestroyView() {
         super.onDestroyView();

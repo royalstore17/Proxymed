@@ -14,7 +14,7 @@
             android:id="@+id/tvTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/connexion"
+            android:text="@string/connexion_infirmier"
             android:textSize="22sp"
             android:textStyle="bold"
             android:gravity="center"
@@ -58,6 +58,13 @@
             android:gravity="center"
             android:paddingTop="14dp"
             android:textStyle="bold" />
+        <Button
+            android:id="@+id/btnSignInMed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/se_connecter_comme_medecin"
+            android:layout_marginTop="80dp" />
+
 
     </LinearLayout>
 </layout>

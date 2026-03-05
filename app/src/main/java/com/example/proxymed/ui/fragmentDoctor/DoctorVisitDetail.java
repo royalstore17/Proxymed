@@ -17,7 +17,7 @@ import com.example.proxymed.data.entity.Visit;
 import com.example.proxymed.databinding.FragmentDoctorVisitDetailBinding;
 import com.example.proxymed.viewmodel.DoctorViewModel;
 
-public class DoctorVisitDetailFragment extends Fragment {
+public class DoctorVisitDetail extends Fragment {
 
     private static final String ARG_VISIT_ID = "visit_id";
 
@@ -27,10 +27,10 @@ public class DoctorVisitDetailFragment extends Fragment {
     private int visitId = -1;
     private Visit currentVisit;
 
-    public DoctorVisitDetailFragment() {}
+    public DoctorVisitDetail() {}
 
-    public static DoctorVisitDetailFragment newInstance(int visitId) {
-        DoctorVisitDetailFragment f = new DoctorVisitDetailFragment();
+    public static DoctorVisitDetail newInstance(int visitId) {
+        DoctorVisitDetail f = new DoctorVisitDetail();
         Bundle b = new Bundle();
         b.putInt(ARG_VISIT_ID, visitId);
         f.setArguments(b);
@@ -93,10 +93,8 @@ public class DoctorVisitDetailFragment extends Fragment {
 
             binding.tvNotesNurse.setText("État général: " + s(visit.getGeneralState()) + "\nNotes: " + s(visit.getExtraNotes()));
 
-            binding.tvLocation.setText("Latitude: " + d(visit.getLatitude()) + " | Longitude: " + d(visit.getLongitude()));
-
             // Pré-remplir note médecin
-            binding.etDoctorNote.setText(s(visit.getDoctorNote()));
+            binding.etDoctorNote.setText((visit.getDoctorNote()));
 
             // Si déjà archivée => désactiver
             if (visit.isArchived()) {
@@ -151,7 +149,7 @@ public class DoctorVisitDetailFragment extends Fragment {
             return;
         }
 
-        // ✅ ouvre Google Maps / Apple Maps (selon appareil)
+        // ouvre Google Maps / Apple Maps (selon appareil)
         Uri uri = Uri.parse("geo:" + lat + "," + lng + "?q=" + lat + "," + lng + "(Visite)");
         Intent i = new Intent(Intent.ACTION_VIEW, uri);
         startActivity(i);

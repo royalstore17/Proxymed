@@ -71,6 +71,9 @@ public class SignIn extends Fragment {
         binder.tvForgotPassword.setOnClickListener(v ->
                 ((Authentification) requireActivity()).switchFragment(new ResetPassword(), true)
         );
+        binder.btnSignInMed.setOnClickListener(v ->
+                ((Authentification) requireActivity()).switchFragment(new DoctorLogin(), true)
+        );
 
         // Bouton Connexion
         binder.btnSignIn.setOnClickListener(v -> {

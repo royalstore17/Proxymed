@@ -3,13 +3,16 @@
 
     <item
         android:id="@+id/nav_visits"
-        android:title="Visites"/>
+        android:title="@string/visites"
+        android:icon="@android:drawable/ic_menu_agenda"/>
 
     <item
         android:id="@+id/nav_patients"
-        android:title="Patients"/>
+        android:title="@string/patients"
+        android:icon="@drawable/outline_accessibility_24"/>
 
     <item
         android:id="@+id/nav_profile"
-        android:title="Profil"/>
+        android:title="@string/profil"
+        android:icon="@android:drawable/ic_menu_myplaces"/>
 </menu>

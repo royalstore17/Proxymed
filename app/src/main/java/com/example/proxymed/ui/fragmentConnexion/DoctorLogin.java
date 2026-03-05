@@ -15,15 +15,15 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.proxymed.databinding.FragmentDoctorLoginBinding;
 import com.example.proxymed.ui.DoctorPage;
-import com.example.proxymed.ui.fragmentConnexion.DoctorSession;   // ✅ IMPORT IMPORTANT
+
 import com.example.proxymed.viewmodel.DoctorViewModel;
 
-public class DoctorLoginFragment extends Fragment {
+public class DoctorLogin extends Fragment {
 
     private FragmentDoctorLoginBinding binding;
     private DoctorViewModel viewModel;
 
-    public DoctorLoginFragment() {}
+    public DoctorLogin() {}
 
     @Nullable
     @Override
@@ -32,15 +32,12 @@ public class DoctorLoginFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
 
         binding = FragmentDoctorLoginBinding.inflate(inflater, container, false);
-
-        // ViewModel
         viewModel = new ViewModelProvider(this).get(DoctorViewModel.class);
 
         binding.btnConnectDoctor.setOnClickListener(v -> signIn());
 
         return binding.getRoot();
     }
-
     private void signIn() {
 
         String numero = binding.etNumeroPraticien.getText().toString().trim().toUpperCase();
@@ -52,15 +49,12 @@ public class DoctorLoginFragment extends Fragment {
             return;
         }
 
-        // Désactiver bouton pour éviter double clic
         binding.btnConnectDoctor.setEnabled(false);
 
         viewModel.signInByNumero(numero, doctor -> {
 
-            // ✅ si le fragment n'est plus attaché, on ne fait rien
             if (!isAdded() || binding == null) return;
 
-            // Réactiver bouton
             binding.btnConnectDoctor.setEnabled(true);
 
             if (doctor == null) {
@@ -70,18 +64,13 @@ public class DoctorLoginFragment extends Fragment {
                 return;
             }
 
-            // ✅ Sauvegarder session médecin
             DoctorSession.save(requireContext(), doctor.getId());
 
             Toast.makeText(requireContext(),
                     "Bienvenue Dr " + doctor.getPrenom() + " " + doctor.getNom(),
                     Toast.LENGTH_SHORT).show();
-
-            // ✅ Ouvrir DoctorPage
             Intent intent = new Intent(requireContext(), DoctorPage.class);
             startActivity(intent);
-
-            // ✅ Fermer l'activité Authentification
             requireActivity().finish();
         });
     }

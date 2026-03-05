@@ -34,6 +34,8 @@ public class Visit {
 
     private String address;
 
+    private String doctorNote;   // note du médecin
+    private boolean archived;    // archivée ou non
 
     public Visit() {}
 
@@ -41,7 +43,11 @@ public class Visit {
         this.patientName = patientName;
         this.date = date;
     }
+    public String getDoctorNote() { return doctorNote; }
+    public void setDoctorNote(String doctorNote) { this.doctorNote = doctorNote; }
 
+    public boolean isArchived() { return archived; }
+    public void setArchived(boolean archived) { this.archived = archived; }
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 
@@ -85,4 +91,5 @@ public class Visit {
     public void setLongitude(Double longitude) { this.longitude = longitude; }
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
+
 }

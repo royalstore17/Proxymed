@@ -16,7 +16,6 @@ import com.example.proxymed.databinding.ResetPasswordBinding;
 import com.example.proxymed.viewmodel.AuthentificationViewModel;
 
 public class ResetPassword extends Fragment {
-
     private ResetPasswordBinding binder;
     private AuthentificationViewModel viewModel;
 
@@ -30,7 +29,6 @@ public class ResetPassword extends Fragment {
 
         binder = DataBindingUtil.inflate(inflater, R.layout.reset_password, container, false);
 
-        // ViewModel partagé avec l'activité
         viewModel = new ViewModelProvider(requireActivity()).get(AuthentificationViewModel.class);
 
         // Observer les messages
