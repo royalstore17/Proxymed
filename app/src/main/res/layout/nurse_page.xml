@@ -10,15 +10,6 @@
         android:padding="24dp"
         android:id="@+id/NurseActivity">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/nurse"
-            android:textColor="@color/blue_title"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:layout_marginTop="60dp"/>
-
         <!-- Conteneur des fragments -->
         <FrameLayout
             android:id="@+id/nurse_fragment_container"
