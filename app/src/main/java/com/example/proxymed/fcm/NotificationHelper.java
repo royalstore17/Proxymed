@@ -59,7 +59,7 @@ public class NotificationHelper {
                 "La visite de " + patientName + " a été modifiée avec succès");
     }
 
-    // Called by ProxymedMessagingService for remote FCM pushes
+    // Appelé par ProxymedMessagingService pour les push FCM distants
     public static void showRemoteNotification(Context ctx, String title, String body) {
         show(ctx, CHANNEL_VISITS, title, body);
     }

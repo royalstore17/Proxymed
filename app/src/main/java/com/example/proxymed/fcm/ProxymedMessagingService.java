@@ -13,10 +13,7 @@ public class ProxymedMessagingService extends FirebaseMessagingService {
 
     private static final String TAG = "ProxymedFCM";
 
-    /**
-     * Called when FCM issues a new registration token (first launch, token refresh).
-     * Persist it so a backend can address this device later.
-     */
+    // Appelé par FCM lors de l'émission d'un nouveau token (premier lancement ou renouvellement).
     @Override
     public void onNewToken(@NonNull String token) {
         super.onNewToken(token);
@@ -27,10 +24,8 @@ public class ProxymedMessagingService extends FirebaseMessagingService {
                 .apply();
     }
 
-    /**
-     * Handles an incoming FCM message while the app is in foreground.
-     * Supports both notification and data payloads.
-     */
+    // Reçoit un message FCM entrant lorsque l'application est au premier plan.
+
     @Override
     public void onMessageReceived(@NonNull RemoteMessage message) {
         super.onMessageReceived(message);
@@ -38,7 +33,7 @@ public class ProxymedMessagingService extends FirebaseMessagingService {
         String title = "ProxyMed";
         String body = "";
 
-        // Notification payload (sent from Firebase console or server with notification key)
+        // Payload de type notification (envoyé depuis la console Firebase ou un serveur)
         if (message.getNotification() != null) {
             String t = message.getNotification().getTitle();
             String b = message.getNotification().getBody();
@@ -46,7 +41,7 @@ public class ProxymedMessagingService extends FirebaseMessagingService {
             if (b != null) body = b;
         }
 
-        // Data payload overrides notification payload if present
+        // Le payload data prend le dessus sur le payload notification s'il est présent
         Map<String, String> data = message.getData();
         if (!data.isEmpty()) {
             if (data.containsKey("title")) title = data.get("title");

@@ -13,7 +13,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.example.proxymed.VisitAdapter;
+import com.example.proxymed.ui.VisitAdapter;
 import com.example.proxymed.data.entity.Visit;
 import com.example.proxymed.databinding.VisitListBinding;
 import com.example.proxymed.ui.VisitForm;

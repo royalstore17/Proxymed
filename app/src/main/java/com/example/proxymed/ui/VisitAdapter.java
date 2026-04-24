@@ -1,4 +1,4 @@
-package com.example.proxymed;
+package com.example.proxymed.ui;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +8,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.proxymed.R;
 import com.example.proxymed.data.entity.Visit;
 
 import java.util.List;

@@ -14,20 +14,22 @@ public class ProxymedApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
+        // Création des canaux de notification au démarrage
         NotificationHelper.createChannels(this);
 
+        // Récupération et persistance du token FCM (nécessite google-services.json)
         try {
             FirebaseMessaging.getInstance().getToken()
                     .addOnSuccessListener(token -> {
-                        Log.d(TAG, "FCM token: " + token);
+                        Log.d(TAG, "Token FCM : " + token);
                         getSharedPreferences("fcm_prefs", MODE_PRIVATE)
                                 .edit()
                                 .putString("fcm_token", token)
                                 .apply();
                     })
-                    .addOnFailureListener(e -> Log.w(TAG, "Failed to get FCM token", e));
+                    .addOnFailureListener(e -> Log.w(TAG, "Échec de récupération du token FCM", e));
         } catch (Exception e) {
-            Log.w(TAG, "Firebase not initialized (google-services.json manquant)", e);
+            Log.w(TAG, "Firebase non initialisé (google-services.json manquant)", e);
         }
     }
 }

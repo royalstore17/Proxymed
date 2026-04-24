@@ -11,7 +11,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.example.proxymed.DoctorVisitAdapter;
+import com.example.proxymed.ui.DoctorVisitAdapter;
 import com.example.proxymed.R;
 import com.example.proxymed.data.entity.Visit;
 import com.example.proxymed.databinding.FragmentDoctorVisitListBinding;

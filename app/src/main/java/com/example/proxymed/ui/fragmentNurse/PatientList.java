@@ -13,7 +13,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.example.proxymed.PatientAdapter;
+import com.example.proxymed.ui.PatientAdapter;
 import com.example.proxymed.data.entity.Patient;
 import com.example.proxymed.databinding.PatientListBinding;
 import com.example.proxymed.ui.PatientForm;
