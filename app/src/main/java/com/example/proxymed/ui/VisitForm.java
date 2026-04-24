@@ -12,20 +12,24 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.proxymed.R;
+import com.example.proxymed.data.entity.Patient;
 import com.example.proxymed.data.entity.Visit;
 import com.example.proxymed.databinding.VisitFormBinding;
+import com.example.proxymed.viewmodel.PatientListViewModel;
 import com.example.proxymed.viewmodel.VisitFormViewModel;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 import com.google.android.gms.tasks.CancellationTokenSource;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
@@ -36,6 +40,8 @@ public class VisitForm extends AppCompatActivity {
 
     private VisitFormBinding binding;
     private VisitFormViewModel viewModel;
+    private PatientListViewModel patientViewModel;
+    private final List<Patient> patientList = new ArrayList<>();
 
     private String selectedPhotoUri = null;
     private ActivityResultLauncher<String> pickImageLauncher;
@@ -51,6 +57,15 @@ public class VisitForm extends AppCompatActivity {
 
         binding = DataBindingUtil.setContentView(this, R.layout.visit_form);
         viewModel = new ViewModelProvider(this).get(VisitFormViewModel.class);
+        patientViewModel = new ViewModelProvider(this).get(PatientListViewModel.class);
+
+        patientViewModel.getPatients().observe(this, patients -> {
+            patientList.clear();
+            if (patients != null) patientList.addAll(patients);
+        });
+        patientViewModel.loadPatients();
+
+        binding.etPatientName.setOnClickListener(v -> showPatientPicker());
 
         viewModel.getSaveResult().observe(this, ok -> {
             if (ok == null) return;
@@ -79,6 +94,33 @@ public class VisitForm extends AppCompatActivity {
         binding.btnSaveVisit.setOnClickListener(v -> save());
         binding.btnCancel.setOnClickListener(v -> finish());
         binding.etDate.setOnClickListener(v -> openDatePickerForVisit());
+    }
+
+    private void showPatientPicker() {
+        if (patientList.isEmpty()) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Aucun patient")
+                    .setMessage("Aucun patient enregistré. Veuillez d'abord créer un patient.")
+                    .setPositiveButton("OK", null)
+                    .show();
+            return;
+        }
+
+        String[] names = new String[patientList.size()];
+        for (int i = 0; i < patientList.size(); i++) {
+            Patient p = patientList.get(i);
+            names[i] = p.getPrenom() + " " + p.getNom();
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Sélectionner un patient")
+                .setItems(names, (dialog, which) -> {
+                    Patient selected = patientList.get(which);
+                    binding.etPatientName.setText(selected.getPrenom() + " " + selected.getNom());
+                    binding.etPatientName.setError(null);
+                })
+                .setNegativeButton("Annuler", null)
+                .show();
     }
 
     private void openDatePickerForVisit() {
@@ -182,17 +224,11 @@ public class VisitForm extends AppCompatActivity {
     }
 
     private void save() {
-        String patient = binding.etPatientName.getText().toString().trim();
-        String date = binding.etDate.getText().toString().trim();
-
-        if (patient.isEmpty() || date.isEmpty()) {
-            Toast.makeText(this, "Nom du patient et date obligatoires.", Toast.LENGTH_SHORT).show();
-            return;
-        }
+        if (!validate()) return;
 
         Visit visit = new Visit();
-        visit.setPatientName(patient);
-        visit.setDate(date);
+        visit.setPatientName(binding.etPatientName.getText().toString().trim());
+        visit.setDate(binding.etDate.getText().toString().trim());
         visit.setPression(parseIntOrNull(binding.pression.getText().toString()));
         visit.setGlycemia(parseFloatOrNull(binding.etGlycemia.getText().toString()));
         visit.setWeight(parseFloatOrNull(binding.etWeight.getText().toString()));
@@ -207,6 +243,77 @@ public class VisitForm extends AppCompatActivity {
         visit.setAddress(reverseGeocode(currentLat, currentLng));
 
         viewModel.saveVisit(visit);
+    }
+
+    private boolean validate() {
+        boolean valid = true;
+
+        // Nom du patient — obligatoire
+        String patient = binding.etPatientName.getText().toString().trim();
+        if (patient.isEmpty()) {
+            binding.etPatientName.setError("Champ obligatoire");
+            valid = false;
+        } else {
+            binding.etPatientName.setError(null);
+        }
+
+        // Date — obligatoire
+        if (binding.etDate.getText().toString().trim().isEmpty()) {
+            binding.etDate.setError("Veuillez sélectionner une date");
+            valid = false;
+        } else {
+            binding.etDate.setError(null);
+        }
+
+        // Pression artérielle — obligatoire, nombre entier
+        if (parseIntOrNull(binding.pression.getText().toString()) == null) {
+            binding.pression.setError("Entrez un nombre entier");
+            valid = false;
+        } else {
+            binding.pression.setError(null);
+        }
+
+        // Glycémie — obligatoire, nombre décimal
+        if (parseFloatOrNull(binding.etGlycemia.getText().toString()) == null) {
+            binding.etGlycemia.setError("Entrez un nombre");
+            valid = false;
+        } else {
+            binding.etGlycemia.setError(null);
+        }
+
+        // Poids — obligatoire, nombre décimal
+        if (parseFloatOrNull(binding.etWeight.getText().toString()) == null) {
+            binding.etWeight.setError("Entrez un nombre");
+            valid = false;
+        } else {
+            binding.etWeight.setError(null);
+        }
+
+        // Fréquence respiratoire — obligatoire, nombre entier
+        if (parseIntOrNull(binding.etRespRate.getText().toString()) == null) {
+            binding.etRespRate.setError("Entrez un nombre entier");
+            valid = false;
+        } else {
+            binding.etRespRate.setError(null);
+        }
+
+        // Fréquence cardiaque — obligatoire, nombre entier
+        if (parseIntOrNull(binding.etHeartRate.getText().toString()) == null) {
+            binding.etHeartRate.setError("Entrez un nombre entier");
+            valid = false;
+        } else {
+            binding.etHeartRate.setError(null);
+        }
+
+        // SpO2 — obligatoire, nombre entier
+        if (parseIntOrNull(binding.etSpo2.getText().toString()) == null) {
+            binding.etSpo2.setError("Entrez un nombre entier");
+            valid = false;
+        } else {
+            binding.etSpo2.setError(null);
+        }
+
+        return valid;
     }
 
     private Integer parseIntOrNull(String s) {

@@ -23,8 +23,11 @@
                 android:id="@+id/etPatientName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/nom_du_patient"
-                android:layout_marginTop="12dp"/>
+                android:hint="Sélectionner un patient"
+                android:layout_marginTop="12dp"
+                android:focusable="false"
+                android:clickable="true"
+                android:drawableEnd="@android:drawable/arrow_down_float" />
 
             <EditText
                 android:id="@+id/etDate"
