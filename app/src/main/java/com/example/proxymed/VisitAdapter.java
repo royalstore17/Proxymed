@@ -14,26 +14,20 @@ import java.util.List;
 
 public class VisitAdapter extends RecyclerView.Adapter<VisitAdapter.VH> {
 
-    public interface OnLongClick {
-        void onLongClick(int position);
-    }
+    public interface OnClick { void onClick(int position); }
+    public interface OnLongClick { void onLongClick(int position); }
 
     private List<Visit> data;
+    private final OnClick click;
     private final OnLongClick longClick;
 
-    public VisitAdapter(List<Visit> data, OnLongClick longClick) {
+    public VisitAdapter(List<Visit> data, OnClick click, OnLongClick longClick) {
         this.data = data;
+        this.click = click;
         this.longClick = longClick;
     }
 
-    public void setData(List<Visit> newData) {
-        this.data = newData;
-        notifyDataSetChanged();
-    }
-
-    public Visit getItem(int position) {
-        return data.get(position);
-    }
+    public Visit getItem(int position) { return data.get(position); }
 
     @NonNull
     @Override
@@ -47,53 +41,39 @@ public class VisitAdapter extends RecyclerView.Adapter<VisitAdapter.VH> {
     public void onBindViewHolder(@NonNull VH holder, int position) {
         Visit visit = data.get(position);
 
-        String patient = safe(visit.getPatientName());
-        String date = safe(visit.getDate());
-        holder.tvHeader.setText(patient + " - " + date);
+        holder.tvHeader.setText(safe(visit.getPatientName()) + " - " + safe(visit.getDate()));
 
-        //  Constantes vitales
         String vitals =
                 "PA: " + n(visit.getPression()) +
-                        " | Glycémie: " + f(visit.getGlycemia()) +
-                        " | Poids: " + f(visit.getWeight()) + " kg" +
-                        " | FR: " + n(visit.getRespRate()) +
-                        " | FC: " + n(visit.getHeartRate()) +
-                        " | SpO2: " + n(visit.getSpo2()) + "%";
+                " | Glycémie: " + f(visit.getGlycemia()) +
+                " | Poids: " + f(visit.getWeight()) + " kg" +
+                " | FR: " + n(visit.getRespRate()) +
+                " | FC: " + n(visit.getHeartRate()) +
+                " | SpO2: " + n(visit.getSpo2()) + "%";
 
         holder.tvVitals.setText(vitals);
         holder.tvGeneralState.setText("État général: " + safe(visit.getGeneralState()));
         holder.tvExtraNotes.setText("Notes: " + safe(visit.getExtraNotes()));
 
-        // Photo
         boolean hasPhoto = visit.getPhotoUri() != null && !visit.getPhotoUri().trim().isEmpty();
         holder.tvPhoto.setText(hasPhoto ? "Photo: Oui" : "Photo: Non");
-
-        // dresse sauvegardée en BD
         holder.tvAddress.setText("Adresse: " + safe(visit.getAddress()));
 
-        // Appui long = supprimer
+        holder.itemView.setOnClickListener(v -> {
+            if (click != null) click.onClick(holder.getAdapterPosition());
+        });
         holder.itemView.setOnLongClickListener(v -> {
-            if (longClick != null) longClick.onLongClick(position);
+            if (longClick != null) longClick.onLongClick(holder.getAdapterPosition());
             return true;
         });
     }
 
     @Override
-    public int getItemCount() {
-        return data == null ? 0 : data.size();
-    }
+    public int getItemCount() { return data == null ? 0 : data.size(); }
 
-    private String safe(String s) {
-        return (s == null || s.trim().isEmpty()) ? "—" : s.trim();
-    }
-
-    private String n(Integer v) {
-        return (v == null) ? "—" : String.valueOf(v);
-    }
-
-    private String f(Float v) {
-        return (v == null) ? "—" : String.valueOf(v);
-    }
+    private String safe(String s) { return (s == null || s.trim().isEmpty()) ? "—" : s.trim(); }
+    private String n(Integer v) { return (v == null) ? "—" : String.valueOf(v); }
+    private String f(Float v) { return (v == null) ? "—" : String.valueOf(v); }
 
     static class VH extends RecyclerView.ViewHolder {
         TextView tvHeader, tvVitals, tvGeneralState, tvExtraNotes, tvPhoto, tvAddress;

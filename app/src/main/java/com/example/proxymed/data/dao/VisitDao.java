@@ -4,6 +4,7 @@ import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.Update;
 
 import com.example.proxymed.data.entity.Visit;
 
@@ -14,6 +15,9 @@ public interface VisitDao {
 
     @Insert
     void insert(Visit visit);
+
+    @Update
+    int update(Visit visit);
 
     @Delete
     void delete(Visit visit);

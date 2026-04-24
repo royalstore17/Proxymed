@@ -14,6 +14,7 @@ public class VisitFormViewModel extends AndroidViewModel {
 
     private final VisitListRepository repository;
     private final MutableLiveData<Boolean> saveResult = new MutableLiveData<>();
+    private final MutableLiveData<Visit> visitToEdit = new MutableLiveData<>();
 
     public VisitFormViewModel(@NonNull Application application) {
         super(application);
@@ -21,9 +22,18 @@ public class VisitFormViewModel extends AndroidViewModel {
     }
 
     public LiveData<Boolean> getSaveResult() { return saveResult; }
+    public LiveData<Visit> getVisitToEdit() { return visitToEdit; }
     public void clearSaveResult() { saveResult.setValue(null); }
+
+    public void loadVisit(int id) {
+        repository.getById(id, result -> visitToEdit.setValue(result));
+    }
 
     public void saveVisit(Visit visit) {
         repository.insert(visit, () -> saveResult.setValue(true));
+    }
+
+    public void updateVisit(Visit visit) {
+        repository.update(visit, () -> saveResult.setValue(true));
     }
 }

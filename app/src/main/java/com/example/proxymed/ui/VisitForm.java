@@ -36,12 +36,17 @@ import java.util.Locale;
 
 public class VisitForm extends AppCompatActivity {
 
+    public static final String EXTRA_VISIT_ID = "VISIT_ID";
+
     private static final int REQ_LOCATION = 1001;
 
     private VisitFormBinding binding;
     private VisitFormViewModel viewModel;
     private PatientListViewModel patientViewModel;
     private final List<Patient> patientList = new ArrayList<>();
+
+    private int editVisitId = -1;   // -1 = création, >0 = édition
+    private Visit existingVisit = null;
 
     private String selectedPhotoUri = null;
     private ActivityResultLauncher<String> pickImageLauncher;
@@ -59,6 +64,8 @@ public class VisitForm extends AppCompatActivity {
         viewModel = new ViewModelProvider(this).get(VisitFormViewModel.class);
         patientViewModel = new ViewModelProvider(this).get(PatientListViewModel.class);
 
+        editVisitId = getIntent().getIntExtra(EXTRA_VISIT_ID, -1);
+
         patientViewModel.getPatients().observe(this, patients -> {
             patientList.clear();
             if (patients != null) patientList.addAll(patients);
@@ -67,12 +74,24 @@ public class VisitForm extends AppCompatActivity {
 
         binding.etPatientName.setOnClickListener(v -> showPatientPicker());
 
+        // Observation du résultat save/update
         viewModel.getSaveResult().observe(this, ok -> {
             if (ok == null) return;
             viewModel.clearSaveResult();
-            Toast.makeText(this, "Visite enregistrée", Toast.LENGTH_SHORT).show();
+            String msg = editVisitId > 0 ? "Visite mise à jour" : "Visite enregistrée";
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
             finish();
         });
+
+        // Mode édition : charger la visite existante et pré-remplir
+        if (editVisitId > 0) {
+            viewModel.getVisitToEdit().observe(this, visit -> {
+                if (visit == null) return;
+                existingVisit = visit;
+                prefillForm(visit);
+            });
+            viewModel.loadVisit(editVisitId);
+        }
 
         pickImageLauncher = registerForActivityResult(
                 new ActivityResultContracts.GetContent(),
@@ -94,6 +113,32 @@ public class VisitForm extends AppCompatActivity {
         binding.btnSaveVisit.setOnClickListener(v -> save());
         binding.btnCancel.setOnClickListener(v -> finish());
         binding.etDate.setOnClickListener(v -> openDatePickerForVisit());
+    }
+
+    private void prefillForm(Visit visit) {
+        binding.etPatientName.setText(visit.getPatientName());
+        binding.etDate.setText(visit.getDate());
+
+        if (visit.getPression() != null)  binding.pression.setText(String.valueOf(visit.getPression()));
+        if (visit.getGlycemia() != null)  binding.etGlycemia.setText(String.valueOf(visit.getGlycemia()));
+        if (visit.getWeight() != null)    binding.etWeight.setText(String.valueOf(visit.getWeight()));
+        if (visit.getRespRate() != null)  binding.etRespRate.setText(String.valueOf(visit.getRespRate()));
+        if (visit.getHeartRate() != null) binding.etHeartRate.setText(String.valueOf(visit.getHeartRate()));
+        if (visit.getSpo2() != null)      binding.etSpo2.setText(String.valueOf(visit.getSpo2()));
+
+        binding.etGeneralState.setText(visit.getGeneralState() != null ? visit.getGeneralState() : "");
+        binding.etExtraNotes.setText(visit.getExtraNotes() != null ? visit.getExtraNotes() : "");
+
+        if (visit.getPhotoUri() != null && !visit.getPhotoUri().isEmpty()) {
+            selectedPhotoUri = visit.getPhotoUri();
+            binding.imgPreview.setVisibility(View.VISIBLE);
+            binding.imgPreview.setImageURI(android.net.Uri.parse(selectedPhotoUri));
+        }
+
+        if (visit.getLatitude() != null && visit.getLongitude() != null) {
+            currentLat = visit.getLatitude();
+            currentLng = visit.getLongitude();
+        }
     }
 
     private void showPatientPicker() {
@@ -226,7 +271,7 @@ public class VisitForm extends AppCompatActivity {
     private void save() {
         if (!validate()) return;
 
-        Visit visit = new Visit();
+        Visit visit = (editVisitId > 0 && existingVisit != null) ? existingVisit : new Visit();
         visit.setPatientName(binding.etPatientName.getText().toString().trim());
         visit.setDate(binding.etDate.getText().toString().trim());
         visit.setPression(parseIntOrNull(binding.pression.getText().toString()));
@@ -242,7 +287,11 @@ public class VisitForm extends AppCompatActivity {
         visit.setLongitude(currentLng);
         visit.setAddress(reverseGeocode(currentLat, currentLng));
 
-        viewModel.saveVisit(visit);
+        if (editVisitId > 0 && existingVisit != null) {
+            viewModel.updateVisit(visit);
+        } else {
+            viewModel.saveVisit(visit);
+        }
     }
 
     private boolean validate() {

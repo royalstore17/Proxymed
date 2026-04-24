@@ -42,15 +42,26 @@ public class VisitList extends Fragment {
 
         binding.rvVisits.setLayoutManager(new LinearLayoutManager(binding.getRoot().getContext()));
 
-        adapter = new VisitAdapter(visits, position -> {
-            Visit visit = adapter.getItem(position);
-            new AlertDialog.Builder(requireContext())
-                    .setTitle("Supprimer la visite")
-                    .setMessage("Voulez-vous supprimer cette visite ?")
-                    .setPositiveButton("Supprimer", (dialog, which) -> viewModel.delete(visit))
-                    .setNegativeButton("Annuler", (dialog, which) -> dialog.dismiss())
-                    .show();
-        });
+        adapter = new VisitAdapter(
+                visits,
+                // Clic simple → modifier la visite
+                position -> {
+                    Visit visit = adapter.getItem(position);
+                    Intent intent = new Intent(requireContext(), VisitForm.class);
+                    intent.putExtra(VisitForm.EXTRA_VISIT_ID, visit.getId());
+                    startActivity(intent);
+                },
+                // Appui long → supprimer
+                position -> {
+                    Visit visit = adapter.getItem(position);
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("Supprimer la visite")
+                            .setMessage("Voulez-vous supprimer cette visite ?")
+                            .setPositiveButton("Supprimer", (dialog, which) -> viewModel.delete(visit))
+                            .setNegativeButton("Annuler", (dialog, which) -> dialog.dismiss())
+                            .show();
+                }
+        );
         binding.rvVisits.setAdapter(adapter);
 
         viewModel.getVisits().observe(getViewLifecycleOwner(), result -> {

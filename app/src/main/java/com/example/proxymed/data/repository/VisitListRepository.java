@@ -22,10 +22,24 @@ public class VisitListRepository {
         visitDao = db.visitDao();
     }
 
+    public void getById(int id, ResultCallback<Visit> callback) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            Visit result = visitDao.getById(id);
+            mainHandler.post(() -> { if (callback != null) callback.onResult(result); });
+        });
+    }
+
     public void getAllVisits(ResultCallback<List<Visit>> callback) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             List<Visit> result = visitDao.getAllVisits();
             mainHandler.post(() -> { if (callback != null) callback.onResult(result); });
+        });
+    }
+
+    public void update(Visit visit, Runnable onDone) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            visitDao.update(visit);
+            mainHandler.post(() -> { if (onDone != null) onDone.run(); });
         });
     }
 
