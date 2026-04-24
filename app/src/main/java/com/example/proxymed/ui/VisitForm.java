@@ -23,6 +23,8 @@ import com.example.proxymed.databinding.VisitFormBinding;
 import com.example.proxymed.viewmodel.VisitFormViewModel;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+import com.google.android.gms.tasks.CancellationTokenSource;
 
 import java.util.Calendar;
 import java.util.List;
@@ -39,6 +41,7 @@ public class VisitForm extends AppCompatActivity {
     private ActivityResultLauncher<String> pickImageLauncher;
 
     private FusedLocationProviderClient fusedClient;
+    private final CancellationTokenSource cancellationSource = new CancellationTokenSource();
     private Double currentLat = null;
     private Double currentLng = null;
 
@@ -114,16 +117,36 @@ public class VisitForm extends AppCompatActivity {
                         if (location != null) {
                             currentLat = location.getLatitude();
                             currentLng = location.getLongitude();
+                        } else {
+                            // getLastLocation() renvoie null si le cache GPS est vide → demande active
+                            requestFreshLocation();
                         }
                     })
-                    .addOnFailureListener(e -> {
-                        currentLat = null;
-                        currentLng = null;
-                    });
+                    .addOnFailureListener(e -> requestFreshLocation());
         } catch (SecurityException e) {
             currentLat = null;
             currentLng = null;
         }
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void requestFreshLocation() {
+        try {
+            fusedClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                            cancellationSource.getToken())
+                    .addOnSuccessListener(location -> {
+                        if (location != null) {
+                            currentLat = location.getLatitude();
+                            currentLng = location.getLongitude();
+                        }
+                    });
+        } catch (SecurityException ignored) {}
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        cancellationSource.cancel();
     }
 
     @Override
