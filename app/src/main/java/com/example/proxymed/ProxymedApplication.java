@@ -1,0 +1,33 @@
+package com.example.proxymed;
+
+import android.app.Application;
+import android.util.Log;
+
+import com.example.proxymed.fcm.NotificationHelper;
+import com.google.firebase.messaging.FirebaseMessaging;
+
+public class ProxymedApplication extends Application {
+
+    private static final String TAG = "ProxymedApp";
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+
+        NotificationHelper.createChannels(this);
+
+        try {
+            FirebaseMessaging.getInstance().getToken()
+                    .addOnSuccessListener(token -> {
+                        Log.d(TAG, "FCM token: " + token);
+                        getSharedPreferences("fcm_prefs", MODE_PRIVATE)
+                                .edit()
+                                .putString("fcm_token", token)
+                                .apply();
+                    })
+                    .addOnFailureListener(e -> Log.w(TAG, "Failed to get FCM token", e));
+        } catch (Exception e) {
+            Log.w(TAG, "Firebase not initialized (google-services.json manquant)", e);
+        }
+    }
+}

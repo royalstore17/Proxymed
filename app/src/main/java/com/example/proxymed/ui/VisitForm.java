@@ -19,6 +19,7 @@ import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.proxymed.R;
+import com.example.proxymed.fcm.NotificationHelper;
 import com.example.proxymed.data.entity.Patient;
 import com.example.proxymed.data.entity.Visit;
 import com.example.proxymed.databinding.VisitFormBinding;
@@ -78,8 +79,14 @@ public class VisitForm extends AppCompatActivity {
         viewModel.getSaveResult().observe(this, ok -> {
             if (ok == null) return;
             viewModel.clearSaveResult();
-            String msg = editVisitId > 0 ? "Visite mise à jour" : "Visite enregistrée";
-            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+            String patientName = binding.etPatientName.getText().toString().trim();
+            if (editVisitId > 0) {
+                NotificationHelper.showVisitUpdatedNotification(this, patientName);
+                Toast.makeText(this, "Visite mise à jour", Toast.LENGTH_SHORT).show();
+            } else {
+                NotificationHelper.showNewVisitNotification(this, patientName);
+                Toast.makeText(this, "Visite enregistrée", Toast.LENGTH_SHORT).show();
+            }
             finish();
         });
 

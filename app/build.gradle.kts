@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    // id("com.google.gms.google-services")  // à activer après ajout de google-services.json
 }
 
 android {
@@ -50,4 +51,6 @@ dependencies {
     annotationProcessor("androidx.room:room-compiler:2.8.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.6.2")
     implementation("androidx.lifecycle:lifecycle-livedata:2.6.2")
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
 }
