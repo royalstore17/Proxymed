@@ -24,6 +24,7 @@ public class DoctorViewModel extends AndroidViewModel {
     private final MutableLiveData<Visit> visitDetail = new MutableLiveData<>();
     private final MutableLiveData<Boolean> noteSaved = new MutableLiveData<>();
     private final MutableLiveData<Boolean> visitArchived = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> updateResult = new MutableLiveData<>();
 
     public DoctorViewModel(@NonNull Application app) {
         super(app);
@@ -36,11 +37,13 @@ public class DoctorViewModel extends AndroidViewModel {
     public LiveData<Visit> getVisitDetail() { return visitDetail; }
     public LiveData<Boolean> getNoteSaved() { return noteSaved; }
     public LiveData<Boolean> getVisitArchived() { return visitArchived; }
+    public LiveData<Boolean> getUpdateResult() { return updateResult; }
 
     public void clearDoctor() { doctor.setValue(null); }
     public void clearLoginError() { loginError.setValue(null); }
     public void clearNoteSaved() { noteSaved.setValue(null); }
     public void clearVisitArchived() { visitArchived.setValue(null); }
+    public void clearUpdateResult() { updateResult.setValue(null); }
 
     public void signInByNumero(String numero) {
         repo.signInByNumero(numero, result -> {
@@ -67,5 +70,10 @@ public class DoctorViewModel extends AndroidViewModel {
 
     public void archiveVisit(int visitId) {
         repo.archiveVisit(visitId, ok -> visitArchived.setValue(ok != null && ok));
+    }
+
+    public void updateDoctor(Doctor d) {
+        if (d == null) { updateResult.setValue(false); return; }
+        repo.updateDoctor(d, ok -> updateResult.setValue(ok != null && ok));
     }
 }

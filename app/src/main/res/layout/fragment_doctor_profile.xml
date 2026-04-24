@@ -2,34 +2,110 @@
 <layout xmlns:android="http://schemas.android.com/apk/res/android">
     <data />
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:layout_marginTop="80dp">
+        android:layout_height="match_parent">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/profil_m_decin"
-            android:textStyle="bold"
-            android:textSize="20sp"/>
-
-        <TextView
-            android:id="@+id/tvDoctorInfo"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/infos"
-            android:layout_marginTop="12dp"/>
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:layout_marginTop="80dp">
 
-        <Button
-            android:id="@+id/btnLogoutDoctor"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/d_connexion"
-            android:backgroundTint="@color/cancel_red"
-            android:layout_marginTop="16dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/profil_m_decin"
+                android:textStyle="bold"
+                android:textSize="20sp" />
 
-    </LinearLayout>
+            <!-- N° Praticien (lecture seule) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="N° Praticien"
+                android:textStyle="bold"
+                android:layout_marginTop="20dp" />
+
+            <TextView
+                android:id="@+id/tvNumeroPraticien"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:padding="12dp"
+                android:background="@android:color/darker_gray"
+                android:textColor="@android:color/white"
+                android:text="—" />
+
+            <!-- Prénom -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Prénom"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp" />
+
+            <EditText
+                android:id="@+id/etPrenom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:inputType="textPersonName"
+                android:autofillHints="name"
+                android:hint="Prénom" />
+
+            <!-- Nom -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nom"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp" />
+
+            <EditText
+                android:id="@+id/etNom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:inputType="textPersonName"
+                android:autofillHints="name"
+                android:hint="Nom" />
+
+            <!-- Spécialité -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Spécialité"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp" />
+
+            <EditText
+                android:id="@+id/etSpecialite"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:inputType="text"
+                android:autofillHints="off"
+                android:hint="Spécialité" />
+
+            <!-- Bouton Enregistrer -->
+            <Button
+                android:id="@+id/btnSaveDoctor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Enregistrer"
+                android:layout_marginTop="24dp" />
+
+            <!-- Bouton Déconnexion -->
+            <Button
+                android:id="@+id/btnLogoutDoctor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/d_connexion"
+                android:backgroundTint="@color/cancel_red"
+                android:layout_marginTop="12dp" />
+
+        </LinearLayout>
+    </ScrollView>
 </layout>

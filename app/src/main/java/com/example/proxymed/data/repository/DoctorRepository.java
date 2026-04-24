@@ -61,6 +61,13 @@ public class DoctorRepository {
         });
 
     }
+    public void updateDoctor(Doctor doctor, ResultCallback<Boolean> cb) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            int rows = doctorDao.update(doctor);
+            mainHandler.post(() -> { if (cb != null) cb.onResult(rows > 0); });
+        });
+    }
+
     public void getDoctorById(int id, ResultCallback<Doctor> cb) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             Doctor doctor = doctorDao.findById(id);

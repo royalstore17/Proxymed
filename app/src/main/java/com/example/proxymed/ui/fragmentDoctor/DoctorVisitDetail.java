@@ -17,7 +17,6 @@ import com.example.proxymed.data.entity.Visit;
 import com.example.proxymed.databinding.FragmentDoctorVisitDetailBinding;
 import com.example.proxymed.viewmodel.DoctorViewModel;
 import com.google.android.gms.maps.CameraUpdateFactory;
-import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.MapView;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
