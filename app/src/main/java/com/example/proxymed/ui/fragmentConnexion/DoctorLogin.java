@@ -15,7 +15,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.proxymed.databinding.FragmentDoctorLoginBinding;
 import com.example.proxymed.ui.DoctorPage;
-
 import com.example.proxymed.viewmodel.DoctorViewModel;
 
 public class DoctorLogin extends Fragment {
@@ -34,45 +33,36 @@ public class DoctorLogin extends Fragment {
         binding = FragmentDoctorLoginBinding.inflate(inflater, container, false);
         viewModel = new ViewModelProvider(this).get(DoctorViewModel.class);
 
-        binding.btnConnectDoctor.setOnClickListener(v -> signIn());
-
-        return binding.getRoot();
-    }
-    private void signIn() {
-
-        String numero = binding.etNumeroPraticien.getText().toString().trim().toUpperCase();
-
-        if (TextUtils.isEmpty(numero)) {
-            Toast.makeText(requireContext(),
-                    "Entrez votre numéro de praticien",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        binding.btnConnectDoctor.setEnabled(false);
-
-        viewModel.signInByNumero(numero, doctor -> {
-
-            if (!isAdded() || binding == null) return;
-
-            binding.btnConnectDoctor.setEnabled(true);
-
-            if (doctor == null) {
-                Toast.makeText(requireContext(),
-                        "Médecin introuvable",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
-
+        viewModel.getDoctor().observe(getViewLifecycleOwner(), doctor -> {
+            if (doctor == null || !isAdded() || binding == null) return;
+            viewModel.clearDoctor();
             DoctorSession.save(requireContext(), doctor.getId());
-
             Toast.makeText(requireContext(),
                     "Bienvenue Dr " + doctor.getPrenom() + " " + doctor.getNom(),
                     Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(requireContext(), DoctorPage.class);
-            startActivity(intent);
+            startActivity(new Intent(requireContext(), DoctorPage.class));
             requireActivity().finish();
         });
+
+        viewModel.getLoginError().observe(getViewLifecycleOwner(), error -> {
+            if (error == null || !isAdded() || binding == null) return;
+            viewModel.clearLoginError();
+            binding.btnConnectDoctor.setEnabled(true);
+            Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
+        });
+
+        binding.btnConnectDoctor.setOnClickListener(v -> signIn());
+        return binding.getRoot();
+    }
+
+    private void signIn() {
+        String numero = binding.etNumeroPraticien.getText().toString().trim().toUpperCase();
+        if (TextUtils.isEmpty(numero)) {
+            Toast.makeText(requireContext(), "Entrez votre numéro de praticien", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        binding.btnConnectDoctor.setEnabled(false);
+        viewModel.signInByNumero(numero);
     }
 
     @Override

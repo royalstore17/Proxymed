@@ -13,10 +13,10 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.example.proxymed.PatientAdapter;
 import com.example.proxymed.data.entity.Patient;
 import com.example.proxymed.databinding.PatientListBinding;
 import com.example.proxymed.ui.PatientForm;
-import com.example.proxymed.PatientAdapter;
 import com.example.proxymed.viewmodel.PatientListViewModel;
 
 import java.util.ArrayList;
@@ -27,7 +27,6 @@ public class PatientList extends Fragment {
     private PatientListBinding binding;
     private PatientListViewModel viewModel;
     private PatientAdapter adapter;
-
     private final List<Patient> patients = new ArrayList<>();
 
     public PatientList() {}
@@ -39,42 +38,34 @@ public class PatientList extends Fragment {
                              @Nullable Bundle savedInstanceState) {
 
         binding = PatientListBinding.inflate(inflater, container, false);
-
-        // ViewModel
         viewModel = new ViewModelProvider(this).get(PatientListViewModel.class);
 
-        // RecyclerView
-        binding.rvPatients.setLayoutManager(
-                new LinearLayoutManager(requireContext())
-        );
+        binding.rvPatients.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        // Adapter + suppression (appui long)
         adapter = new PatientAdapter(patients, position -> {
-
             Patient patient = adapter.getItem(position);
-
             new AlertDialog.Builder(requireContext())
                     .setTitle("Supprimer le patient")
                     .setMessage("Voulez-vous supprimer ce patient ?")
-                    .setPositiveButton("Supprimer", (dialog, which) ->
-                            viewModel.delete(patient, this::reloadData)
-                    )
-                    .setNegativeButton("Annuler", (dialog, which) ->
-                            dialog.dismiss()
-                    )
+                    .setPositiveButton("Supprimer", (dialog, which) -> viewModel.delete(patient))
+                    .setNegativeButton("Annuler", (dialog, which) -> dialog.dismiss())
                     .show();
         });
-
         binding.rvPatients.setAdapter(adapter);
 
-        // Charger les patients
-        reloadData();
-
-        // Bouton + ouvrir PatientForm
-        binding.fabAddPatient.setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), PatientForm.class);
-            startActivity(intent);
+        viewModel.getPatients().observe(getViewLifecycleOwner(), result -> {
+            if (binding == null) return;
+            patients.clear();
+            if (result != null) patients.addAll(result);
+            adapter.notifyDataSetChanged();
+            updateEmptyState(patients.isEmpty());
         });
+
+        viewModel.loadPatients();
+
+        binding.fabAddPatient.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), PatientForm.class))
+        );
 
         return binding.getRoot();
     }
@@ -82,30 +73,11 @@ public class PatientList extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        reloadData();
-    }
-
-    private void reloadData() {
-
-        viewModel.getAllPatients(result -> {
-
-            if (binding == null) return;
-
-            patients.clear();
-
-            if (result != null) {
-                patients.addAll(result);
-            }
-
-            adapter.notifyDataSetChanged();
-            updateEmptyState(patients.isEmpty());
-        });
+        if (viewModel != null) viewModel.loadPatients();
     }
 
     private void updateEmptyState(boolean isEmpty) {
-
         if (binding == null) return;
-
         binding.tvEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         binding.rvPatients.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
     }

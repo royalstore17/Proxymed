@@ -48,34 +48,37 @@ public class Profile extends Fragment {
             return binding.getRoot();
         }
 
-        loadProfile();
-
-        binding.btnLogoutProfile.setOnClickListener(v -> logout());
-
-        // nregistrer modifications
-        binding.btnSaveProfile.setOnClickListener(v -> saveProfile());
-
-        return binding.getRoot();
-    }
-
-    private void loadProfile() {
-        viewModel.getNurseById(nurseId, nurse -> {
+        viewModel.getNurse().observe(getViewLifecycleOwner(), nurse -> {
             if (binding == null) return;
-
             if (nurse == null) {
                 Toast.makeText(requireContext(), "Profil introuvable.", Toast.LENGTH_SHORT).show();
                 logout();
                 return;
             }
-
             currentNurse = nurse;
-
             binding.etPrenom.setText(safe(nurse.getPrenom()));
             binding.etNom.setText(safe(nurse.getNom()));
             binding.etEmail.setText(safe(nurse.getEmail()));
             binding.etTelephone.setText(safe(nurse.getTelephone()));
             binding.etAdresse.setText(safe(nurse.getAdresse()));
         });
+
+        viewModel.getUpdateResult().observe(getViewLifecycleOwner(), ok -> {
+            if (ok == null || binding == null) return;
+            viewModel.clearUpdateResult();
+            if (ok) {
+                Toast.makeText(requireContext(), "Profil mis à jour", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(requireContext(), "Échec de la mise à jour.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        viewModel.loadNurse(nurseId);
+
+        binding.btnLogoutProfile.setOnClickListener(v -> logout());
+        binding.btnSaveProfile.setOnClickListener(v -> saveProfile());
+
+        return binding.getRoot();
     }
 
     private void saveProfile() {
@@ -98,29 +101,17 @@ public class Profile extends Fragment {
         currentNurse.setTelephone(tel);
         currentNurse.setAdresse(adr);
 
-        viewModel.updateProfile(currentNurse, ok -> {
-            if (binding == null) return;
-
-            if (ok) {
-                Toast.makeText(requireContext(), "Profil mis à jour", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(requireContext(), "Échec de la mise à jour.", Toast.LENGTH_SHORT).show();
-            }
-        });
+        viewModel.updateProfile(currentNurse);
     }
 
     private void logout() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
         prefs.edit().remove("CONNECTED_NURSE_ID").apply();
-
-        Intent intent = new Intent(requireContext(), Authentification.class);
-        startActivity(intent);
+        startActivity(new Intent(requireContext(), Authentification.class));
         requireActivity().finish();
     }
 
-    private String safe(String s) {
-        return (s == null) ? "" : s;
-    }
+    private String safe(String s) { return (s == null) ? "" : s; }
 
     @Override
     public void onDestroyView() {

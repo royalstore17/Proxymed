@@ -5,7 +5,6 @@ import android.app.DatePickerDialog;
 import android.content.pm.PackageManager;
 import android.location.Address;
 import android.location.Geocoder;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -25,7 +24,6 @@ import com.example.proxymed.viewmodel.VisitFormViewModel;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 
-import java.io.IOException;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
@@ -37,11 +35,9 @@ public class VisitForm extends AppCompatActivity {
     private VisitFormBinding binding;
     private VisitFormViewModel viewModel;
 
-    // Photo
     private String selectedPhotoUri = null;
     private ActivityResultLauncher<String> pickImageLauncher;
 
-    // Location
     private FusedLocationProviderClient fusedClient;
     private Double currentLat = null;
     private Double currentLng = null;
@@ -53,57 +49,50 @@ public class VisitForm extends AppCompatActivity {
         binding = DataBindingUtil.setContentView(this, R.layout.visit_form);
         viewModel = new ViewModelProvider(this).get(VisitFormViewModel.class);
 
-        // Galerie (photo)
+        viewModel.getSaveResult().observe(this, ok -> {
+            if (ok == null) return;
+            viewModel.clearSaveResult();
+            Toast.makeText(this, "Visite enregistrée", Toast.LENGTH_SHORT).show();
+            finish();
+        });
+
         pickImageLauncher = registerForActivityResult(
                 new ActivityResultContracts.GetContent(),
                 uri -> {
                     if (uri != null) {
                         selectedPhotoUri = uri.toString();
-
-                        // Preview
                         binding.imgPreview.setVisibility(View.VISIBLE);
                         binding.imgPreview.setImageURI(uri);
-
-                        Toast.makeText(this, "Photo ajoutée ", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Photo ajoutée", Toast.LENGTH_SHORT).show();
                     }
                 }
         );
 
         binding.btnAddPhoto.setOnClickListener(v -> pickImageLauncher.launch("image/*"));
 
-        // Localisation
         fusedClient = LocationServices.getFusedLocationProviderClient(this);
         ensureLocationPermissionAndFetch();
 
-        // Boutons
         binding.btnSaveVisit.setOnClickListener(v -> save());
         binding.btnCancel.setOnClickListener(v -> finish());
         binding.etDate.setOnClickListener(v -> openDatePickerForVisit());
     }
+
     private void openDatePickerForVisit() {
-
         Calendar c = Calendar.getInstance();
-        int year = c.get(Calendar.YEAR);
-        int month = c.get(Calendar.MONTH);
-        int day = c.get(Calendar.DAY_OF_MONTH);
-
-        DatePickerDialog dialog = new DatePickerDialog(
+        new DatePickerDialog(
                 this,
                 (view, y, m, d) -> {
-                    String date = String.format("%02d/%02d/%04d", d, (m + 1), y);
+                    String date = String.format(Locale.getDefault(), "%02d/%02d/%04d", d, (m + 1), y);
                     binding.etDate.setText(date);
                 },
-                year, month, day
-        );
-
-        dialog.show();
+                c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
+        ).show();
     }
 
-    // Permissions + position
     private void ensureLocationPermissionAndFetch() {
         boolean fineGranted = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
                 == PackageManager.PERMISSION_GRANTED;
-
         boolean coarseGranted = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
                 == PackageManager.PERMISSION_GRANTED;
 
@@ -125,9 +114,6 @@ public class VisitForm extends AppCompatActivity {
                         if (location != null) {
                             currentLat = location.getLatitude();
                             currentLng = location.getLongitude();
-                        } else {
-                            currentLat = null;
-                            currentLng = null;
                         }
                     })
                     .addOnFailureListener(e -> {
@@ -145,16 +131,11 @@ public class VisitForm extends AppCompatActivity {
                                            @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-
         if (requestCode == REQ_LOCATION) {
             boolean granted = false;
             for (int r : grantResults) {
-                if (r == PackageManager.PERMISSION_GRANTED) {
-                    granted = true;
-                    break;
-                }
+                if (r == PackageManager.PERMISSION_GRANTED) { granted = true; break; }
             }
-
             if (granted) {
                 fetchLastLocation();
             } else {
@@ -167,23 +148,17 @@ public class VisitForm extends AppCompatActivity {
 
     private String reverseGeocode(Double lat, Double lng) {
         if (lat == null || lng == null) return null;
-
         try {
             Geocoder geocoder = new Geocoder(this, Locale.getDefault());
             List<Address> addresses = geocoder.getFromLocation(lat, lng, 1);
-
             if (addresses != null && !addresses.isEmpty()) {
                 return addresses.get(0).getAddressLine(0);
             }
-        } catch (IOException e) {
-            e.printStackTrace();
         } catch (Exception ignored) {}
-
         return null;
     }
 
     private void save() {
-
         String patient = binding.etPatientName.getText().toString().trim();
         String date = binding.etDate.getText().toString().trim();
 
@@ -195,52 +170,33 @@ public class VisitForm extends AppCompatActivity {
         Visit visit = new Visit();
         visit.setPatientName(patient);
         visit.setDate(date);
-
-        // Constantes vitales
         visit.setPression(parseIntOrNull(binding.pression.getText().toString()));
         visit.setGlycemia(parseFloatOrNull(binding.etGlycemia.getText().toString()));
         visit.setWeight(parseFloatOrNull(binding.etWeight.getText().toString()));
         visit.setRespRate(parseIntOrNull(binding.etRespRate.getText().toString()));
         visit.setHeartRate(parseIntOrNull(binding.etHeartRate.getText().toString()));
         visit.setSpo2(parseIntOrNull(binding.etSpo2.getText().toString()));
-
-        // Observations
         visit.setGeneralState(binding.etGeneralState.getText().toString().trim());
         visit.setExtraNotes(binding.etExtraNotes.getText().toString().trim());
-
-        // Photo (peut être null)
         visit.setPhotoUri(selectedPhotoUri);
-
-        // Position (peut être null)
         visit.setLatitude(currentLat);
         visit.setLongitude(currentLng);
+        visit.setAddress(reverseGeocode(currentLat, currentLng));
 
-        // Adresse sauvegardée (peut être null)
-        String address = reverseGeocode(currentLat, currentLng);
-        visit.setAddress(address);
-
-        viewModel.saveVisit(visit, () -> {
-            Toast.makeText(this, "Visite enregistrée ", Toast.LENGTH_SHORT).show();
-            finish();
-        });
+        viewModel.saveVisit(visit);
     }
+
     private Integer parseIntOrNull(String s) {
         try {
             s = s.trim();
-            if (s.isEmpty()) return null;
-            return Integer.parseInt(s);
-        } catch (Exception e) {
-            return null;
-        }
+            return s.isEmpty() ? null : Integer.parseInt(s);
+        } catch (Exception e) { return null; }
     }
 
     private Float parseFloatOrNull(String s) {
         try {
             s = s.trim();
-            if (s.isEmpty()) return null;
-            return Float.parseFloat(s);
-        } catch (Exception e) {
-            return null;
-        }
+            return s.isEmpty() ? null : Float.parseFloat(s);
+        } catch (Exception e) { return null; }
     }
 }

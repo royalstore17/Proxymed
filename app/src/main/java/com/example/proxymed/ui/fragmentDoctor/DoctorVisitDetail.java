@@ -56,120 +56,92 @@ public class DoctorVisitDetail extends Fragment {
             return binding.getRoot();
         }
 
-        binding.btnSaveNote.setOnClickListener(v -> saveNote());
-        binding.btnArchive.setOnClickListener(v -> archive());
+        viewModel.getVisitDetail().observe(getViewLifecycleOwner(), this::displayVisit);
+
+        viewModel.getNoteSaved().observe(getViewLifecycleOwner(), ok -> {
+            if (ok == null || !isAdded() || binding == null) return;
+            viewModel.clearNoteSaved();
+            if (ok) {
+                Toast.makeText(requireContext(), "Note enregistrée.", Toast.LENGTH_SHORT).show();
+                viewModel.loadVisitById(visitId);
+            } else {
+                Toast.makeText(requireContext(), "Erreur lors de l'enregistrement.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        viewModel.getVisitArchived().observe(getViewLifecycleOwner(), ok -> {
+            if (ok == null || !isAdded() || binding == null) return;
+            viewModel.clearVisitArchived();
+            if (ok) {
+                Toast.makeText(requireContext(), "Visite archivée.", Toast.LENGTH_SHORT).show();
+                viewModel.loadVisitById(visitId);
+            } else {
+                Toast.makeText(requireContext(), "Erreur lors de l'archivage.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        binding.btnSaveNote.setOnClickListener(v -> {
+            if (currentVisit == null) return;
+            viewModel.saveDoctorNote(visitId, binding.etDoctorNote.getText().toString().trim());
+        });
+        binding.btnArchive.setOnClickListener(v -> {
+            if (currentVisit == null) return;
+            viewModel.archiveVisit(visitId);
+        });
         binding.btnMap.setOnClickListener(v -> openMap());
         binding.btnBack.setOnClickListener(v ->
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
 
-        loadVisit();
+        viewModel.loadVisitById(visitId);
         return binding.getRoot();
     }
 
-    private void loadVisit() {
-        viewModel.getVisitById(visitId, visit -> {
-            if (!isAdded() || binding == null) return;
+    private void displayVisit(Visit visit) {
+        if (!isAdded() || binding == null) return;
+        currentVisit = visit;
 
-            currentVisit = visit;
+        if (visit == null) {
+            Toast.makeText(requireContext(), "Visite introuvable.", Toast.LENGTH_SHORT).show();
+            requireActivity().onBackPressed();
+            return;
+        }
 
-            if (visit == null) {
-                Toast.makeText(requireContext(), "Visite introuvable.", Toast.LENGTH_SHORT).show();
-                requireActivity().onBackPressed();
-                return;
-            }
+        binding.tvInfos.setText("Patient: " + s(visit.getPatientName()) + " | Date: " + s(visit.getDate()));
 
-            // Affichage
-            binding.tvInfos.setText("Patient: " + s(visit.getPatientName()) + " | Date: " + s(visit.getDate()));
+        String vitals =
+                "PA: " + n(visit.getPression()) +
+                " | Glycémie: " + f(visit.getGlycemia()) +
+                " | Poids: " + f(visit.getWeight()) + " kg" +
+                " | FR: " + n(visit.getRespRate()) +
+                " | FC: " + n(visit.getHeartRate()) +
+                " | SpO2: " + n(visit.getSpo2()) + "%";
+        binding.tvVitals.setText(vitals);
 
-            String vitals =
-                    "PA: " + n(visit.getPression()) +
-                            " | Glycémie: " + f(visit.getGlycemia()) +
-                            " | Poids: " + f(visit.getWeight()) + " kg" +
-                            " | FR: " + n(visit.getRespRate()) +
-                            " | FC: " + n(visit.getHeartRate()) +
-                            " | SpO2: " + n(visit.getSpo2()) + "%";
-            binding.tvVitals.setText(vitals);
+        binding.tvNotesNurse.setText("État général: " + s(visit.getGeneralState()) + "\nNotes: " + s(visit.getExtraNotes()));
+        binding.etDoctorNote.setText(visit.getDoctorNote());
 
-            binding.tvNotesNurse.setText("État général: " + s(visit.getGeneralState()) + "\nNotes: " + s(visit.getExtraNotes()));
-
-            // Pré-remplir note médecin
-            binding.etDoctorNote.setText((visit.getDoctorNote()));
-
-            // Si déjà archivée => désactiver
-            if (visit.isArchived()) {
-                binding.btnArchive.setEnabled(false);
-                binding.btnArchive.setText("Déjà archivée");
-            }
-        });
-    }
-
-    private void saveNote() {
-        if (currentVisit == null) return;
-
-        String note = binding.etDoctorNote.getText().toString().trim();
-
-        viewModel.saveDoctorNote(visitId, note, ok -> {
-            if (!isAdded() || binding == null) return;
-
-            if (ok != null && ok) {
-                Toast.makeText(requireContext(), "Note enregistrée.", Toast.LENGTH_SHORT).show();
-                // recharger pour garder cohérence
-                loadVisit();
-            } else {
-                Toast.makeText(requireContext(), "Erreur lors de l'enregistrement.", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void archive() {
-        if (currentVisit == null) return;
-
-        viewModel.archiveVisit(visitId, ok -> {
-            if (!isAdded() || binding == null) return;
-
-            if (ok != null && ok) {
-                Toast.makeText(requireContext(), "Visite archivée.", Toast.LENGTH_SHORT).show();
-                // recharger pour mettre le bouton en "déjà archivée"
-                loadVisit();
-            } else {
-                Toast.makeText(requireContext(), "Erreur lors de l'archivage.", Toast.LENGTH_SHORT).show();
-            }
-        });
+        if (visit.isArchived()) {
+            binding.btnArchive.setEnabled(false);
+            binding.btnArchive.setText("Déjà archivée");
+        }
     }
 
     private void openMap() {
         if (currentVisit == null) return;
-
         Double lat = currentVisit.getLatitude();
         Double lng = currentVisit.getLongitude();
-
         if (lat == null || lng == null) {
             Toast.makeText(requireContext(), "Localisation non disponible.", Toast.LENGTH_SHORT).show();
             return;
         }
-
-        // ouvre Google Maps / Apple Maps (selon appareil)
         Uri uri = Uri.parse("geo:" + lat + "," + lng + "?q=" + lat + "," + lng + "(Visite)");
-        Intent i = new Intent(Intent.ACTION_VIEW, uri);
-        startActivity(i);
+        startActivity(new Intent(Intent.ACTION_VIEW, uri));
     }
 
-    private String s(String v) {
-        return (v == null || v.trim().isEmpty()) ? "—" : v.trim();
-    }
-
-    private String n(Integer v) {
-        return (v == null) ? "—" : String.valueOf(v);
-    }
-
-    private String f(Float v) {
-        return (v == null) ? "—" : String.valueOf(v);
-    }
-
-    private String d(Double v) {
-        return (v == null) ? "—" : String.valueOf(v);
-    }
+    private String s(String v) { return (v == null || v.trim().isEmpty()) ? "—" : v.trim(); }
+    private String n(Integer v) { return (v == null) ? "—" : String.valueOf(v); }
+    private String f(Float v) { return (v == null) ? "—" : String.valueOf(v); }
 
     @Override
     public void onDestroyView() {

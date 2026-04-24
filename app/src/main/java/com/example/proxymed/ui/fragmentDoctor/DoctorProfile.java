@@ -9,14 +9,17 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.proxymed.databinding.FragmentDoctorProfileBinding;
 import com.example.proxymed.ui.Authentification;
 import com.example.proxymed.ui.fragmentConnexion.DoctorSession;
+import com.example.proxymed.viewmodel.DoctorViewModel;
 
 public class DoctorProfile extends Fragment {
 
     private FragmentDoctorProfileBinding binding;
+    private DoctorViewModel viewModel;
 
     public DoctorProfile() {}
 
@@ -27,19 +30,29 @@ public class DoctorProfile extends Fragment {
                              @Nullable Bundle savedInstanceState) {
 
         binding = FragmentDoctorProfileBinding.inflate(inflater, container, false);
+        viewModel = new ViewModelProvider(this).get(DoctorViewModel.class);
+
+        viewModel.getDoctor().observe(getViewLifecycleOwner(), doctor -> {
+            if (doctor == null || !isAdded() || binding == null) return;
+            String info = doctor.getPrenom() + " " + doctor.getNom()
+                    + "\nSpécialité : " + safe(doctor.getSpecialite())
+                    + "\nN° Praticien : " + safe(doctor.getNumeroPraticien());
+            binding.tvDoctorInfo.setText(info);
+        });
 
         int doctorId = DoctorSession.get(requireContext());
-        binding.tvDoctorInfo.setText("Doctor ID: " + doctorId);
+        viewModel.loadDoctorById(doctorId);
 
         binding.btnLogoutDoctor.setOnClickListener(v -> {
             DoctorSession.clear(requireContext());
-            Intent i = new Intent(requireContext(), Authentification.class);
-            startActivity(i);
+            startActivity(new Intent(requireContext(), Authentification.class));
             requireActivity().finish();
         });
 
         return binding.getRoot();
     }
+
+    private String safe(String s) { return (s == null || s.trim().isEmpty()) ? "—" : s.trim(); }
 
     @Override
     public void onDestroyView() {
