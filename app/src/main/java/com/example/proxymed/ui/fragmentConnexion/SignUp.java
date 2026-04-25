@@ -40,6 +40,7 @@ public class SignUp extends Fragment {
         viewModel.nurseLiveData.observe(getViewLifecycleOwner(), nurse -> {
             if (nurse != null) {
                 Toast.makeText(getContext(), "Compte créé", Toast.LENGTH_SHORT).show();
+                viewModel.nurseLiveData.setValue(null);
                 requireActivity().onBackPressed();
             }
         });

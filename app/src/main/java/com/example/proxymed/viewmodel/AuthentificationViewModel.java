@@ -30,17 +30,32 @@ public class AuthentificationViewModel extends AndroidViewModel {
 
     // Inscription infirmier
     public void signup(SignUpDto dto) {
-        ApiClient.getService().signup(dto).enqueue(new Callback<Nurse>() {
+        ApiClient.getService().signup(dto).enqueue(new Callback<Map<String, Object>>() {
             @Override
-            public void onResponse(Call<Nurse> call, Response<Nurse> response) {
-                if (response.isSuccessful()) {
-                    nurseLiveData.postValue(response.body());
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    Map<String, Object> nurseMap = (Map<String, Object>) response.body().get("nurse");
+                    if (nurseMap != null) {
+                        Nurse nurse = new Nurse();
+                        nurse.setId(((Double) nurseMap.get("id")).intValue());
+                        nurse.setNom((String) nurseMap.get("nom"));
+                        nurse.setPrenom((String) nurseMap.get("prenom"));
+                        nurse.setEmail((String) nurseMap.get("email"));
+                        nurse.setTelephone(nurseMap.get("telephone") != null ? (String) nurseMap.get("telephone") : "");
+                        nurse.setAdresse(nurseMap.get("adresse") != null ? (String) nurseMap.get("adresse") : "");
+                        // Sauvegarder dans Room
+                        new Thread(() -> {
+                            AppDatabase db = AppDatabase.getInstance(getApplication());
+                            db.nurseDao().insert(nurse);
+                        }).start();
+                        nurseLiveData.postValue(nurse);
+                    }
                 } else {
                     errorLiveData.postValue("Erreur : " + response.code());
                 }
             }
             @Override
-            public void onFailure(Call<Nurse> call, Throwable t) {
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
                 errorLiveData.postValue("Erreur réseau : " + t.getMessage());
             }
         });
