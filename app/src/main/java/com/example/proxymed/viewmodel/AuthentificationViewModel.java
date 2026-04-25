@@ -1,124 +1,117 @@
 package com.example.proxymed.viewmodel;
 
 import android.app.Application;
-
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.example.proxymed.data.dto.ResetPasswordDto;
+import com.example.proxymed.api.ApiClient;
 import com.example.proxymed.data.dto.SignInDto;
 import com.example.proxymed.data.dto.SignUpDto;
 import com.example.proxymed.data.entity.Nurse;
-import com.example.proxymed.data.repository.NurseRepository;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class AuthentificationViewModel extends AndroidViewModel {
 
-    private final MutableLiveData<String> message = new MutableLiveData<>();
-    private final MutableLiveData<Nurse> signedInNurse = new MutableLiveData<>();
-
-    private final NurseRepository nurseRepository;
+    public MutableLiveData<Nurse> nurseLiveData = new MutableLiveData<>();
+    public MutableLiveData<String> errorLiveData = new MutableLiveData<>();
+    public MutableLiveData<Boolean> successLiveData = new MutableLiveData<>();
 
     public AuthentificationViewModel(@NonNull Application application) {
         super(application);
-        nurseRepository = new NurseRepository(application);
     }
 
-    public LiveData<String> getMessage() {
-        return message;
-    }
-
-    public LiveData<Nurse> getSignedInNurse() {
-        return signedInNurse;
-    }
-    public void signUp(SignUpDto dto) {
-        if (dto == null) {
-            message.setValue("Données invalides.");
-            return;
-        }
-
-        if(!dto.email.contains("@")) {
-            message.setValue("Veuillez entrer un courriel valide");
-            return;
-        }
-
-        if (isEmpty(dto.nom) || isEmpty(dto.prenom) || isEmpty(dto.adresse)
-                || isEmpty(dto.email) || isEmpty(dto.telephone) || isEmpty(dto.password)) {
-            message.setValue("Veuillez remplir tous les champs.");
-            return;
-        }
-
-        Nurse nurse = new Nurse();
-        nurse.setNom(dto.nom);
-        nurse.setPrenom(dto.prenom);
-        nurse.setAdresse(dto.adresse);
-        nurse.setEmail(dto.email);
-        nurse.setTelephone(dto.telephone);
-        nurse.setPassword(dto.password);
-
-        nurseRepository.insert(nurse, id -> {
-            if (id != null && id > 0) {
-                message.setValue("Compte créé avec succès. Vous pouvez vous connecter.");
-            } else {
-                message.setValue("Erreur : email déjà utilisé ou problème de sauvegarde.");
-            }
-        });
-    }
-
-    public void signIn(SignInDto dto) {
-        if (dto == null) {
-            message.setValue("Données invalides.");
-            return;
-        }
-
-        if(!dto.email.contains("@")) {
-            message.setValue("Veuillez entrer un courriel valide");
-            return;
-        }
-
-        nurseRepository.signIn(dto.email, dto.password, nurse -> {
-            if (nurse != null) {
-                signedInNurse.setValue(nurse);
-                message.setValue("Connexion réussie.");
-            } else {
-                message.setValue("Courriel ou mot de passe incorrect.");
-            }
-        });
-    }
-    public void resetPassword(ResetPasswordDto dto) {
-        if (dto == null) {
-            message.setValue("Données invalides.");
-            return;
-        }
-
-        if (isEmpty(dto.email) || isEmpty(dto.newPassword) || isEmpty(dto.confirmPassword)) {
-            message.setValue("Veuillez remplir tous les champs.");
-            return;
-        }
-
-        if (!dto.newPassword.equals(dto.confirmPassword)) {
-            message.setValue("Les mots de passe ne correspondent pas.");
-            return;
-        }
-
-        nurseRepository.findByEmail(dto.email, nurse -> {
-            if (nurse == null) {
-                message.setValue("Aucun compte trouvé avec ce courriel.");
-                return;
-            }
-
-            nurseRepository.updatePassword(dto.email, dto.newPassword, ok -> {
-                if (Boolean.TRUE.equals(ok)) {
-                    message.setValue("Mot de passe mis à jour. Vous pouvez vous connecter.");
+    // Inscription infirmier
+    public void signup(SignUpDto dto) {
+        ApiClient.getService().signup(dto).enqueue(new Callback<Nurse>() {
+            @Override
+            public void onResponse(Call<Nurse> call, Response<Nurse> response) {
+                if (response.isSuccessful()) {
+                    nurseLiveData.postValue(response.body());
                 } else {
-                    message.setValue("Erreur lors de la mise à jour du mot de passe.");
+                    errorLiveData.postValue("Erreur : " + response.code());
                 }
-            });
+            }
+            @Override
+            public void onFailure(Call<Nurse> call, Throwable t) {
+                errorLiveData.postValue("Erreur réseau : " + t.getMessage());
+            }
         });
     }
 
-    private boolean isEmpty(String s) {
-        return s == null || s.trim().isEmpty();
+    //Connexion infirmier
+    public void signin(String email, String password) {
+        SignInDto dto = new SignInDto(email, password);
+        ApiClient.getService().signin(dto).enqueue(new Callback<Map<String, Object>>() {
+            @Override
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    // Extraire l'infirmier de la réponse
+                    Map<String, Object> nurseMap = (Map<String, Object>) response.body().get("nurse");
+                    if (nurseMap != null) {
+                        Nurse nurse = new Nurse();
+                        nurse.setId(((Double) nurseMap.get("id")).intValue());
+                        nurse.setNom((String) nurseMap.get("nom"));
+                        nurse.setPrenom((String) nurseMap.get("prenom"));
+                        nurse.setEmail((String) nurseMap.get("email"));
+                        nurseLiveData.postValue(nurse);
+                    }
+                    successLiveData.postValue(true);
+                } else {
+                    errorLiveData.postValue("Email ou mot de passe incorrect");
+                }
+            }
+            @Override
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                errorLiveData.postValue("Erreur réseau : " + t.getMessage());
+            }
+        });
+    }
+
+    //Connexion médecin
+    public void signinDoctor(String numeroPraticien) {
+        Map<String, String> body = new HashMap<>();
+        body.put("numeroPraticien", numeroPraticien);
+        ApiClient.getService().signinDoctor(body).enqueue(new Callback<Map<String, Object>>() {
+            @Override
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                if (response.isSuccessful()) {
+                    successLiveData.postValue(true);
+                } else {
+                    errorLiveData.postValue("Numéro de praticien introuvable");
+                }
+            }
+            @Override
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                errorLiveData.postValue("Erreur réseau : " + t.getMessage());
+            }
+        });
+    }
+
+    // Reset mot de passe
+    public void resetPassword(String email, String newPassword) {
+        Map<String, String> body = new HashMap<>();
+        body.put("email", email);
+        body.put("newPassword", newPassword);
+        ApiClient.getService().resetPassword(body).enqueue(new Callback<Map<String, Object>>() {
+            @Override
+            public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
+                if (response.isSuccessful()) {
+                    successLiveData.postValue(true);
+                } else {
+                    errorLiveData.postValue("Email introuvable");
+                }
+            }
+            @Override
+            public void onFailure(Call<Map<String, Object>> call, Throwable t) {
+                errorLiveData.postValue("Erreur réseau : " + t.getMessage());
+            }
+        });
     }
 }

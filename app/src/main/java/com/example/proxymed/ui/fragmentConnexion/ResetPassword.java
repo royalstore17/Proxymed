@@ -32,13 +32,16 @@ public class ResetPassword extends Fragment {
         viewModel = new ViewModelProvider(requireActivity()).get(AuthentificationViewModel.class);
 
         // Observer les messages
-        viewModel.getMessage().observe(getViewLifecycleOwner(), msg -> {
+        viewModel.errorLiveData.observe(getViewLifecycleOwner(), msg -> {
             if (msg != null && !msg.trim().isEmpty()) {
-                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+            }
+        });
 
-                if (msg.toLowerCase().contains("mot de passe mis à jour")) {
-                    requireActivity().onBackPressed();
-                }
+        viewModel.successLiveData.observe(getViewLifecycleOwner(), success -> {
+            if (success != null && success) {
+                Toast.makeText(getContext(), "Mot de passe mis à jour", Toast.LENGTH_SHORT).show();
+                requireActivity().onBackPressed();
             }
         });
 
@@ -54,7 +57,7 @@ public class ResetPassword extends Fragment {
 
             // Construire le DTO et appeler le ViewModel
             ResetPasswordDto dto = new ResetPasswordDto(email, newPassword, confirmPassword);
-            viewModel.resetPassword(dto);
+            viewModel.resetPassword(dto.email, dto.newPassword);
         });
 
         return binder.getRoot();
