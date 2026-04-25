@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.proxymed.api.ApiClient;
+import com.example.proxymed.data.db.AppDatabase;
 import com.example.proxymed.data.dto.SignInDto;
 import com.example.proxymed.data.dto.SignUpDto;
 import com.example.proxymed.data.entity.Nurse;
@@ -52,7 +53,6 @@ public class AuthentificationViewModel extends AndroidViewModel {
             @Override
             public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    // Extraire l'infirmier de la réponse
                     Map<String, Object> nurseMap = (Map<String, Object>) response.body().get("nurse");
                     if (nurseMap != null) {
                         Nurse nurse = new Nurse();
@@ -60,6 +60,13 @@ public class AuthentificationViewModel extends AndroidViewModel {
                         nurse.setNom((String) nurseMap.get("nom"));
                         nurse.setPrenom((String) nurseMap.get("prenom"));
                         nurse.setEmail((String) nurseMap.get("email"));
+                        nurse.setTelephone(nurseMap.get("telephone") != null ? (String) nurseMap.get("telephone") : "");
+                        nurse.setAdresse(nurseMap.get("adresse") != null ? (String) nurseMap.get("adresse") : "");
+                        // Sauvegarder dans Room localement
+                        new Thread(() -> {
+                            AppDatabase db = AppDatabase.getInstance(getApplication());
+                            db.nurseDao().insert(nurse);
+                        }).start();
                         nurseLiveData.postValue(nurse);
                     }
                     successLiveData.postValue(true);
