@@ -8,6 +8,7 @@ public class Visit {
 
     @PrimaryKey(autoGenerate = true)
     private int id;
+    private int nurseId;
 
     // Infos générales
     private String patientName;
@@ -92,4 +93,6 @@ public class Visit {
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
 
+    public int getNurseId() { return nurseId; }
+    public void setNurseId(int nurseId) { this.nurseId = nurseId; }
 }

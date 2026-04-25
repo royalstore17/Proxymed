@@ -2,6 +2,7 @@ package com.example.proxymed.ui;
 
 import android.Manifest;
 import android.app.DatePickerDialog;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Address;
 import android.location.Geocoder;
@@ -293,6 +294,11 @@ public class VisitForm extends AppCompatActivity {
         visit.setLatitude(currentLat);
         visit.setLongitude(currentLng);
         visit.setAddress(reverseGeocode(currentLat, currentLng));
+
+        SharedPreferences prefs = androidx.preference.PreferenceManager
+                .getDefaultSharedPreferences(this);
+        int nurseId = prefs.getInt("CONNECTED_NURSE_ID", 1);
+        visit.setNurseId(nurseId);
 
         if (editVisitId > 0 && existingVisit != null) {
             viewModel.updateVisit(visit);

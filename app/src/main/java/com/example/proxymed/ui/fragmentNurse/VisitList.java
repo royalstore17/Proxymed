@@ -1,6 +1,7 @@
 package com.example.proxymed.ui.fragmentNurse;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.proxymed.ui.VisitAdapter;
@@ -28,6 +30,7 @@ public class VisitList extends Fragment {
     private VisitListViewModel viewModel;
     private VisitAdapter adapter;
     private final List<Visit> visits = new ArrayList<>();
+    private int nurseId = 1;
 
     public VisitList() {}
 
@@ -39,6 +42,10 @@ public class VisitList extends Fragment {
 
         binding = VisitListBinding.inflate(inflater, container, false);
         viewModel = new ViewModelProvider(this).get(VisitListViewModel.class);
+
+        // Récupérer le vrai nurseId depuis les SharedPreferences
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        nurseId = prefs.getInt("CONNECTED_NURSE_ID", 1);
 
         binding.rvVisits.setLayoutManager(new LinearLayoutManager(binding.getRoot().getContext()));
 
@@ -57,14 +64,15 @@ public class VisitList extends Fragment {
                     new AlertDialog.Builder(requireContext())
                             .setTitle("Supprimer la visite")
                             .setMessage("Voulez-vous supprimer cette visite ?")
-                            .setPositiveButton("Supprimer", (dialog, which) -> viewModel.delete(visit))
+                            .setPositiveButton("Supprimer", (dialog, which) ->
+                                    viewModel.deleteVisit(visit.getId()))
                             .setNegativeButton("Annuler", (dialog, which) -> dialog.dismiss())
                             .show();
                 }
         );
         binding.rvVisits.setAdapter(adapter);
 
-        viewModel.getVisits().observe(getViewLifecycleOwner(), result -> {
+        viewModel.visitsLiveData.observe(getViewLifecycleOwner(), result -> {
             if (binding == null) return;
             visits.clear();
             if (result != null) visits.addAll(result);
@@ -72,7 +80,7 @@ public class VisitList extends Fragment {
             updateEmptyState(visits.isEmpty());
         });
 
-        viewModel.loadVisits();
+        viewModel.loadVisits(nurseId);
 
         binding.fabAddVisit.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), VisitForm.class))
@@ -84,7 +92,7 @@ public class VisitList extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (viewModel != null) viewModel.loadVisits();
+        if (viewModel != null) viewModel.loadVisits(nurseId);
     }
 
     private void updateEmptyState(boolean isEmpty) {
