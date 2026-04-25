@@ -23,7 +23,7 @@ public interface ApiService {
 
     // ── Auth ──────────────────────────────────────────────
     @POST("api/auth/signup")
-    Call<Nurse> signup(@Body SignUpDto body);
+    Call<Map<String, Object>> signup(@Body SignUpDto body);
 
     @POST("api/auth/signin")
     Call<Map<String, Object>> signin(@Body SignInDto body);
