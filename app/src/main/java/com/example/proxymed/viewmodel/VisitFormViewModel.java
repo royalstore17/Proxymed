@@ -26,14 +26,23 @@ public class VisitFormViewModel extends AndroidViewModel {
     public void clearSaveResult() { saveResult.setValue(null); }
 
     public void loadVisit(int id) {
-        repository.getById(id, result -> visitToEdit.setValue(result));
+        repository.getById(id, new VisitListRepository.ApiCallback<Visit>() {
+            @Override
+            public void onSuccess(Visit result) {
+                visitToEdit.postValue(result);
+            }
+            @Override
+            public void onError(String error) {
+                // rien à faire
+            }
+        });
     }
 
     public void saveVisit(Visit visit) {
-        repository.insert(visit, () -> saveResult.setValue(true));
+        repository.insert(visit, () -> saveResult.postValue(true));
     }
 
     public void updateVisit(Visit visit) {
-        repository.update(visit, () -> saveResult.setValue(true));
+        repository.update(visit, () -> saveResult.postValue(true));
     }
 }

@@ -31,13 +31,16 @@ public class SignUp extends Fragment {
 
         viewModel = new ViewModelProvider(requireActivity()).get(AuthentificationViewModel.class);
 
-        viewModel.getMessage().observe(getViewLifecycleOwner(), msg -> {
+        viewModel.errorLiveData.observe(getViewLifecycleOwner(), msg -> {
             if (msg != null && !msg.trim().isEmpty()) {
-                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+            }
+        });
 
-                if (msg.toLowerCase().contains("compte créé")) {
-                    requireActivity().onBackPressed();
-                }
+        viewModel.nurseLiveData.observe(getViewLifecycleOwner(), nurse -> {
+            if (nurse != null) {
+                Toast.makeText(getContext(), "Compte créé", Toast.LENGTH_SHORT).show();
+                requireActivity().onBackPressed();
             }
         });
 
@@ -53,7 +56,7 @@ public class SignUp extends Fragment {
             String password = binder.editPassword.getText().toString().trim();
 
             SignUpDto dto = new SignUpDto(nom, prenom, adresse, email, telephone, password);
-            viewModel.signUp(dto);
+            viewModel.signup(dto);
         });
 
         return binder.getRoot();

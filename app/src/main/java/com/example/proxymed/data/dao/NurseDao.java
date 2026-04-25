@@ -5,13 +5,15 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Delete;
 import androidx.room.Update;
+import androidx.room.OnConflictStrategy;
+
 
 import com.example.proxymed.data.entity.Nurse;
 import java.util.List;
 
 @Dao
 public interface NurseDao {
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insert(Nurse nurse);
 
     @Query("SELECT * FROM Nurse WHERE email = :email LIMIT 1")

@@ -14,7 +14,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
 import com.example.proxymed.R;
-import com.example.proxymed.data.dto.SignInDto;
 import com.example.proxymed.databinding.SignInBinding;
 import com.example.proxymed.ui.Authentification;
 import com.example.proxymed.ui.NursePage;
@@ -38,22 +37,19 @@ public class SignIn extends Fragment {
         viewModel = new ViewModelProvider(requireActivity()).get(AuthentificationViewModel.class);
 
         // Observer les messages
-        viewModel.getMessage().observe(getViewLifecycleOwner(), msg -> {
+        viewModel.errorLiveData.observe(getViewLifecycleOwner(), msg -> {
             if (msg != null && !msg.trim().isEmpty()) {
-                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             }
         });
 
-        viewModel.getSignedInNurse().observe(getViewLifecycleOwner(), nurse -> {
+        viewModel.nurseLiveData.observe(getViewLifecycleOwner(), nurse -> {
             if (nurse != null && !alreadyNavigated) {
-
                 alreadyNavigated = true;
                 SharedPreferences prefs =
                         PreferenceManager.getDefaultSharedPreferences(requireContext());
-
                 prefs.edit().putInt("CONNECTED_NURSE_ID", nurse.getId()).apply();
-
-                Toast.makeText(requireContext(),
+                Toast.makeText(getContext(),
                         "Bienvenue " + nurse.getPrenom() + " " + nurse.getNom(),
                         Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(requireContext(), NursePage.class);
@@ -87,8 +83,7 @@ public class SignIn extends Fragment {
                 return;
             }
 
-            SignInDto dto = new SignInDto(email, password);
-            viewModel.signIn(dto);
+            viewModel.signin(email, password);
         });
 
         return binder.getRoot();
