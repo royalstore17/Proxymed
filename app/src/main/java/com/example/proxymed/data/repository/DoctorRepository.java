@@ -42,7 +42,6 @@ public class DoctorRepository {
             @Override
             public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    // Extraire le docteur de la réponse
                     Map<String, Object> doctorMap = (Map<String, Object>) response.body().get("doctor");
                     if (doctorMap != null) {
                         Doctor doctor = new Doctor();
@@ -51,6 +50,9 @@ public class DoctorRepository {
                         doctor.setPrenom((String) doctorMap.get("prenom"));
                         doctor.setNumeroPraticien((String) doctorMap.get("numeroPraticien"));
                         doctor.setSpecialite((String) doctorMap.get("specialite"));
+                        // Sauvegarder dans Room avec le bon id
+                        AppDatabase.databaseWriteExecutor.execute(() ->
+                                doctorDao.insert(doctor));
                         mainHandler.post(() -> { if (cb != null) cb.onResult(doctor); });
                     }
                 } else {
@@ -59,7 +61,6 @@ public class DoctorRepository {
             }
             @Override
             public void onFailure(Call<Map<String, Object>> call, Throwable t) {
-                // Fallback local
                 AppDatabase.databaseWriteExecutor.execute(() -> {
                     Doctor doctor = doctorDao.findByNumero(numero);
                     mainHandler.post(() -> { if (cb != null) cb.onResult(doctor); });
