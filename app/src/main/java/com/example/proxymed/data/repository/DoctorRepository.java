@@ -159,9 +159,24 @@ public class DoctorRepository {
 
     // Mettre à jour médecin
     public void updateDoctor(Doctor doctor, ResultCallback<Boolean> cb) {
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            int rows = doctorDao.update(doctor);
-            mainHandler.post(() -> { if (cb != null) cb.onResult(rows > 0); });
+        ApiClient.getService().updateDoctor(doctor.getId(), doctor).enqueue(new Callback<Doctor>() {
+            @Override
+            public void onResponse(Call<Doctor> call, Response<Doctor> response) {
+                if (response.isSuccessful()) {
+                    AppDatabase.databaseWriteExecutor.execute(() ->
+                            doctorDao.update(doctor));
+                    mainHandler.post(() -> { if (cb != null) cb.onResult(true); });
+                } else {
+                    mainHandler.post(() -> { if (cb != null) cb.onResult(false); });
+                }
+            }
+            @Override
+            public void onFailure(Call<Doctor> call, Throwable t) {
+                AppDatabase.databaseWriteExecutor.execute(() -> {
+                    int rows = doctorDao.update(doctor);
+                    mainHandler.post(() -> { if (cb != null) cb.onResult(rows > 0); });
+                });
+            }
         });
     }
 }

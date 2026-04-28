@@ -4,6 +4,9 @@ import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
+import com.google.gson.GsonBuilder;
+import com.google.gson.Gson;
+import com.google.gson.JsonDeserializer;
 
 public class ApiClient {
 
@@ -19,9 +22,16 @@ public class ApiClient {
                     .addInterceptor(logging)
                     .build();
 
+            Gson gson = new GsonBuilder()
+                    .registerTypeAdapter(Boolean.class, (JsonDeserializer<Boolean>)
+                            (json, typeOfT, context) -> json.getAsInt() != 0)
+                    .registerTypeAdapter(boolean.class, (JsonDeserializer<Boolean>)
+                            (json, typeOfT, context) -> json.getAsInt() != 0)
+                    .create();
+
             retrofit = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
-                    .addConverterFactory(GsonConverterFactory.create())
+                    .addConverterFactory(GsonConverterFactory.create(gson))
                     .client(client)
                     .build();
         }
