@@ -72,4 +72,11 @@ public interface ApiService {
     // ── Doctors ───────────────────────────────────────────
     @GET("api/doctors")
     Call<List<Doctor>> getDoctors();
+
+    @PUT("api/doctors/{id}")
+    Call<Doctor> updateDoctor(@Path("id") int id, @Body Doctor doctor);
+
+    // ── Nurse ───────────────────────────────────────────
+    @PUT("api/auth/nurse/{id}")
+    Call<Nurse> updateNurse(@Path("id") int id, @Body Nurse nurse);
 }

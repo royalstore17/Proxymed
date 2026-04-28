@@ -80,6 +80,7 @@ public class VisitList extends Fragment {
             updateEmptyState(visits.isEmpty());
         });
 
+        android.util.Log.d("VisitList", "Loading visits for nurseId: " + nurseId);
         viewModel.loadVisits(nurseId);
 
         binding.fabAddVisit.setOnClickListener(v ->
