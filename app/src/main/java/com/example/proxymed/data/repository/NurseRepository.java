@@ -7,6 +7,10 @@ import android.os.Looper;
 import com.example.proxymed.data.dao.NurseDao;
 import com.example.proxymed.data.db.AppDatabase;
 import com.example.proxymed.data.entity.Nurse;
+import com.example.proxymed.api.ApiClient;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class NurseRepository {
 
@@ -104,17 +108,30 @@ public class NurseRepository {
         });
     }
     public void update(Nurse nurse, ResultCallback<Boolean> callback) {
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            boolean ok = false;
-            try {
-                int rows = nurseDao.update(nurse);
-                ok = rows > 0;
-            } catch (Exception ignored) {}
-
-            boolean finalOk = ok;
-            mainHandler.post(() -> {
-                if (callback != null) callback.onResult(finalOk);
-            });
+        ApiClient.getService().updateNurse(nurse.getId(), nurse).enqueue(new Callback<Nurse>() {
+            @Override
+            public void onResponse(Call<Nurse> call, Response<Nurse> response) {
+                if (response.isSuccessful()) {
+                    AppDatabase.databaseWriteExecutor.execute(() ->
+                            nurseDao.update(nurse));
+                    mainHandler.post(() -> {
+                        if (callback != null) callback.onResult(true);
+                    });
+                } else {
+                    mainHandler.post(() -> {
+                        if (callback != null) callback.onResult(false);
+                    });
+                }
+            }
+            @Override
+            public void onFailure(Call<Nurse> call, Throwable t) {
+                AppDatabase.databaseWriteExecutor.execute(() -> {
+                    int rows = nurseDao.update(nurse);
+                    mainHandler.post(() -> {
+                        if (callback != null) callback.onResult(rows > 0);
+                    });
+                });
+            }
         });
     }
 }
