@@ -24,10 +24,14 @@ public class VisitListRepository {
 
     //Récupérer les visites depuis le serveur
     public void getVisitsFromApi(int nurseId, ApiCallback<List<Visit>> callback) {
+        android.util.Log.d("VisitRepo", "Calling API for nurseId: " + nurseId);
         ApiClient.getService().getVisitsByNurse(nurseId).enqueue(new Callback<List<Visit>>() {
             @Override
             public void onResponse(Call<List<Visit>> call, Response<List<Visit>> response) {
+                android.util.Log.d("VisitRepo", "Response code: " + response.code());
+                android.util.Log.d("VisitRepo", "Response body: " + response.body());
                 if (response.isSuccessful() && response.body() != null) {
+                    android.util.Log.d("VisitRepo", "Visits count: " + response.body().size());
                     // Sauvegarder localement dans Room
                     new Thread(() -> {
                         for (Visit v : response.body()) {
@@ -41,6 +45,8 @@ public class VisitListRepository {
             }
             @Override
             public void onFailure(Call<List<Visit>> call, Throwable t) {
+                android.util.Log.e("VisitRepo", "onFailure: " + t.getMessage());
+
                 // Si pas de réseau, retourner les données locales
                 new Thread(() -> {
                     List<Visit> localVisits = visitDao.getAllVisits();
